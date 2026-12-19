@@ -1,0 +1,4138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UMAC OVERVIEW DASHBOARD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Khmer:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Khmer', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Official UMAC Card Styling */
+    .docx-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1.5px solid #94a3b8;
+      box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.08), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .docx-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -4px rgba(30, 78, 121, 0.16);
+      border-color: #1e4e79;
+    }
+    .docx-card-selected {
+      border: 2.5px solid #0284c7 !important;
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.18) !important;
+    }
+    .docx-card-dragging {
+      opacity: 0.5;
+      transform: scale(0.97);
+    }
+    .docx-card-dragover {
+      border: 2.5px dashed #0ea5e9 !important;
+      background-color: #f0f9ff !important;
+    }
+
+    /* Hexagon Photo Frame Clip */
+    .frame-hexagon {
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .docx-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1.5px solid #94a3b8 !important;
+      }
+    }
+  </style>
+  <script>window.__UMAC_PRELOADED_STATE__ = /*UMAC_DATA_START*/{"nodes":[{"headerColor":"#b45309","zone":"leadership","parentId":null,"title":"UMAC's President","coverage":"UMAC National Leadership","department":"leadership","photo":null,"name":"H.E. Chhoeung Kiriroath","id":"node-president","macCount":0,"isRecruiting":false,"order":1},{"macCount":0,"isRecruiting":false,"coverage":"Reports to UMAC's President • Finance Department","name":"Mr. Phy Sakhoeun","order":2,"parentId":"node-president","zone":"leadership","photo":null,"title":"HEAD OF FINANCE","id":"node-head-finance","headerColor":"#1e4e79","department":"leadership"},{"macCount":0,"headerColor":"#0f766e","name":"Ten Phearen","department":"hq","id":"node-hq-sfo","coverage":"Headquarters Finance Operations","isRecruiting":false,"parentId":"node-head-finance","order":10,"zone":"hq","title":"Senior Finance Officer","photo":null},{"order":11,"headerColor":"#0f766e","name":"Ms. ............................","title":"HR Officer","department":"hq","parentId":"node-head-finance","isRecruiting":true,"photo":null,"coverage":"Human Resources \u0026 Admin","id":"node-hq-hr","zone":"hq","macCount":0},{"name":"Mr. ............................","id":"node-hq-ops","parentId":"node-head-finance","headerColor":"#0f766e","isRecruiting":true,"coverage":"MAC Operations \u0026 Field Coordination","department":"hq","order":12,"zone":"hq","title":"Operation Executive","macCount":0,"photo":null},{"photo":null,"headerColor":"#0f766e","title":"Finance Assistant","zone":"hq","department":"hq","coverage":"Headquarters Finance Support","isRecruiting":true,"order":13,"macCount":0,"id":"node-hq-fa","parentId":"node-head-finance","name":"Ms. ............................"},{"department":"region1","zone":"region1","parentId":"node-head-finance","title":"Regional Finance Manager","isRecruiting":true,"headerColor":"#1e4e79","coverage":"Central, East, South \u0026 West Regions (35 MAC)","photo":null,"name":"Mr. ............................","macCount":0,"order":20,"id":"node-rfm-1"},{"id":"node-r1-p1","macCount":6,"coverage":"Kampot (4), Kep (1), Preah Sihanouk (1)","zone":"region1","headerColor":"#1e4e79","name":"Khim Senghour","title":"Provincial Finance Manager","department":"region1","photo":null,"parentId":"node-rfm-1","isRecruiting":false,"order":21},{"macCount":5,"headerColor":"#1e4e79","coverage":"Pursat (4), Koh Kong (1)","name":"Vin Sophary","order":22,"id":"node-r1-p2","zone":"region1","parentId":"node-rfm-1","department":"region1","photo":null,"isRecruiting":false,"title":"Provincial Finance Manager"},{"photo":null,"zone":"region1","title":"Provincial Finance Manager","parentId":"node-rfm-1","headerColor":"#1e4e79","order":23,"isRecruiting":false,"macCount":7,"coverage":"Kampong Thom (7)","id":"node-r1-p3","department":"region1","name":"Sak Rasmey"},{"parentId":"node-rfm-1","order":24,"name":"Hem Simeng","title":"Provincial Finance Manager","photo":null,"macCount":6,"isRecruiting":false,"id":"node-r1-p4","department":"region1","coverage":"Kampong Speu (3), Kampong Chhnang (3)","headerColor":"#1e4e79","zone":"region1"},{"order":25,"parentId":"node-rfm-1","isRecruiting":true,"id":"node-r1-p5","photo":null,"name":"Recruiting Staff","title":"Provincial Finance Manager","zone":"region1","macCount":6,"coverage":"Kandal (4), Tboung Khmum (1), Kampong Cham (1)","headerColor":"#1e4e79","department":"region1"},{"id":"node-r1-p6","name":"Recruiting Staff","parentId":"node-rfm-1","isRecruiting":true,"macCount":5,"order":26,"department":"region1","zone":"region1","title":"Provincial Finance Manager","headerColor":"#1e4e79","coverage":"Takeo (4), Prey Veng (1)","photo":null},{"zone":"region2","coverage":"North \u0026 Northwest Regions (39 MAC)","isRecruiting":true,"macCount":0,"id":"node-rfm-2","photo":null,"department":"region2","title":"Regional Finance Manager","name":"Mr. ............................","order":30,"parentId":"node-head-finance","headerColor":"#6d28d9"},{"zone":"region2","photo":null,"parentId":"node-rfm-2","title":"Provincial Finance Manager","order":31,"id":"node-r2-p1","macCount":8,"department":"region2","name":"Suon Prolungserey","headerColor":"#6d28d9","coverage":"Siem Reap (8) • With Finance Assistant","isRecruiting":false},{"order":32,"parentId":"node-rfm-2","department":"region2","photo":null,"name":"Ham Leaphea","title":"Provincial Finance Manager","id":"node-r2-p2","zone":"region2","headerColor":"#6d28d9","coverage":"Banteay Meanchey (6) • Finance Intern Needed","isRecruiting":false,"macCount":6},{"macCount":10,"isRecruiting":false,"name":"Leang Sytharoth","department":"region2","coverage":"Battambang (9), Pailin (1) • With Finance Assistant","order":33,"id":"node-r2-p3","parentId":"node-rfm-2","title":"Provincial Finance Manager","headerColor":"#6d28d9","photo":null,"zone":"region2"},{"zone":"region2","id":"node-r2-p4","parentId":"node-rfm-2","photo":null,"coverage":"Banteay Meanchey Province (6)","title":"Provincial Finance Manager","isRecruiting":true,"department":"region2","name":"Recruiting Staff","order":34,"headerColor":"#6d28d9","macCount":6},{"order":35,"macCount":5,"headerColor":"#6d28d9","id":"node-r2-p5","name":"Recruiting Staff","photo":null,"coverage":"Oddar Meanchey (5)","isRecruiting":true,"title":"Provincial Finance Manager","zone":"region2","parentId":"node-rfm-2","department":"region2"},{"order":36,"headerColor":"#6d28d9","id":"node-r2-p6","parentId":"node-rfm-2","isRecruiting":true,"name":"Recruiting Staff","photo":null,"title":"Provincial Finance Manager","zone":"region2","macCount":4,"department":"region2","coverage":"Preah Vihear (3), Stung Treng (1)"}],"frameStyle":"circle-blue","customLogo":null}/*UMAC_DATA_END*/;</script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__UMAC_FB__ = {
+      ready: false,
+      db: null,
+      auth: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'umac-overview-dashboard',
+      userId: null,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    };
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          window.dispatchEvent(new CustomEvent('umac-fb-status', { detail: { ready: false, offline: true } }));
+          return;
+        }
+        const firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const currentUser = auth.currentUser;
+        window.__UMAC_FB__.db = db;
+        window.__UMAC_FB__.auth = auth;
+        window.__UMAC_FB__.userId = currentUser ? currentUser.uid : ('umac-user-' + Math.random().toString(36).slice(2, 10));
+        window.__UMAC_FB__.ready = true;
+
+        onAuthStateChanged(auth, (u) => {
+          if (u) {
+            window.__UMAC_FB__.userId = u.uid;
+          }
+        });
+
+        window.dispatchEvent(new CustomEvent('umac-fb-status', {
+          detail: { ready: true, userId: window.__UMAC_FB__.userId }
+        }));
+      } catch (err) {
+        console.warn('Cloud sync fallback to local storage:', err);
+        window.dispatchEvent(new CustomEvent('umac-fb-status', { detail: { ready: false, offline: true } }));
+      }
+    }
+
+    initFirebase();
+  </script>
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef, useCallback, useId } = React;
+
+    const LOCAL_STORAGE_KEY = 'UMAC_OVERVIEW_DASHBOARD_STATE_V1';
+
+    // Department & Zone Definitions
+    const DEPARTMENTS = [
+      { id: 'leadership', label: 'National Leadership & Head of Finance', badge: 'bg-amber-100 text-amber-900 border-amber-300' },
+      { id: 'hq', label: 'Zone A • HQ & Operations (Direct Report)', badge: 'bg-teal-100 text-teal-900 border-teal-300' },
+      { id: 'region1', label: 'Zone B • Region 1 (Central, East, South & West)', badge: 'bg-blue-100 text-blue-900 border-blue-300' },
+      { id: 'region2', label: 'Zone C • Region 2 (North & Northwest)', badge: 'bg-purple-100 text-purple-900 border-purple-300' }
+    ];
+
+    // Card Banner Color Presets
+    const CARD_COLORS = [
+      { name: 'UMAC Navy', hex: '#1e4e79' },
+      { name: 'Royal Gold', hex: '#b45309' },
+      { name: 'HQ Emerald', hex: '#0f766e' },
+      { name: 'Region Purple', hex: '#6d28d9' },
+      { name: 'Deep Slate', hex: '#334155' },
+      { name: 'Crimson Alert', hex: '#be123c' }
+    ];
+
+    // Photo Frame Styles
+    const FRAME_STYLES = [
+      { id: 'circle-blue', label: 'UMAC Official Blue Ring' },
+      { id: 'circle-gold', label: 'Executive Gold Double Ring' },
+      { id: 'rounded-square', label: 'Rounded Square Frame' },
+      { id: 'hexagon', label: 'Hexagon Shield Badge' },
+      { id: 'borderless', label: 'Clean Soft Shadow' }
+    ];
+
+    // Official Default UMAC Roster (Complete English Names, Descriptions & MAC Counts = 74 MAC)
+    const DEFAULT_NODES = [
+      // Tier 1: National Leadership
+      {
+        id: 'node-president',
+        parentId: null,
+        title: "UMAC's President",
+        name: 'H.E. Chhoeung Kiriroath',
+        coverage: 'UMAC National Leadership',
+        macCount: 0,
+        department: 'leadership',
+        zone: 'leadership',
+        headerColor: '#b45309',
+        isRecruiting: false,
+        photo: null,
+        order: 1
+      },
+      // Tier 2: Head of Finance (Directly under UMAC's President)
+      {
+        id: 'node-head-finance',
+        parentId: 'node-president',
+        title: 'HEAD OF FINANCE',
+        name: 'Mr. Phy Sakhoeun',
+        coverage: "Reports to UMAC's President • Finance Department",
+        macCount: 0,
+        department: 'leadership',
+        zone: 'leadership',
+        headerColor: '#1e4e79',
+        isRecruiting: false,
+        photo: null,
+        order: 2
+      },
+
+      // Zone A: Independent HQ & Operations Unit (Direct Report to HEAD OF FINANCE)
+      {
+        id: 'node-hq-sfo',
+        parentId: 'node-head-finance',
+        title: 'Senior Finance Officer',
+        name: 'Ten Phearen',
+        coverage: 'Headquarters Finance Operations',
+        macCount: 0,
+        department: 'hq',
+        zone: 'hq',
+        headerColor: '#0f766e',
+        isRecruiting: false,
+        photo: null,
+        order: 10
+      },
+      {
+        id: 'node-hq-hr',
+        parentId: 'node-head-finance',
+        title: 'HR Officer',
+        name: 'Ms. ............................',
+        coverage: 'Human Resources & Admin',
+        macCount: 0,
+        department: 'hq',
+        zone: 'hq',
+        headerColor: '#0f766e',
+        isRecruiting: true,
+        photo: null,
+        order: 11
+      },
+      {
+        id: 'node-hq-ops',
+        parentId: 'node-head-finance',
+        title: 'Operation Executive',
+        name: 'Mr. ............................',
+        coverage: 'MAC Operations & Field Coordination',
+        macCount: 0,
+        department: 'hq',
+        zone: 'hq',
+        headerColor: '#0f766e',
+        isRecruiting: true,
+        photo: null,
+        order: 12
+      },
+      {
+        id: 'node-hq-fa',
+        parentId: 'node-head-finance',
+        title: 'Finance Assistant',
+        name: 'Ms. ............................',
+        coverage: 'Headquarters Finance Support',
+        macCount: 0,
+        department: 'hq',
+        zone: 'hq',
+        headerColor: '#0f766e',
+        isRecruiting: true,
+        photo: null,
+        order: 13
+      },
+
+      // Zone B: Region 1 (Central, East, South & West — 35 MAC)
+      {
+        id: 'node-rfm-1',
+        parentId: 'node-head-finance',
+        title: 'Regional Finance Manager',
+        name: 'Mr. ............................',
+        coverage: 'Central, East, South & West Regions (35 MAC)',
+        macCount: 0,
+        department: 'region1',
+        zone: 'region1',
+        headerColor: '#1e4e79',
+        isRecruiting: true,
+        photo: null,
+        order: 20
+      },
+      {
+        id: 'node-r1-p1',
+        parentId: 'node-rfm-1',
+        title: 'Provincial Finance Manager',
+        name: 'Khim Senghour',
+        coverage: 'Kampot (4), Kep (1), Preah Sihanouk (1)',
+        macCount: 6,
+        department: 'region1',
+        zone: 'region1',
+        headerColor: '#1e4e79',
+        isRecruiting: false,
+        photo: null,
+        order: 21
+      },
+      {
+        id: 'node-r1-p2',
+        parentId: 'node-rfm-1',
+        title: 'Provincial Finance Manager',
+        name: 'Vin Sophary',
+        coverage: 'Pursat (4), Koh Kong (1)',
+        macCount: 5,
+        department: 'region1',
+        zone: 'region1',
+        headerColor: '#1e4e79',
+        isRecruiting: false,
+        photo: null,
+        order: 22
+      },
+      {
+        id: 'node-r1-p3',
+        parentId: 'node-rfm-1',
+        title: 'Provincial Finance Manager',
+        name: 'Sak Rasmey',
+        coverage: 'Kampong Thom (7)',
+        macCount: 7,
+        department: 'region1',
+        zone: 'region1',
+        headerColor: '#1e4e79',
+        isRecruiting: false,
+        photo: null,
+        order: 23
+      },
+      {
+        id: 'node-r1-p4',
+        parentId: 'node-rfm-1',
+        title: 'Provincial Finance Manager',
+        name: 'Hem Simeng',
+        coverage: 'Kampong Speu (3), Kampong Chhnang (3)',
+        macCount: 6,
+        department: 'region1',
+        zone: 'region1',
+        headerColor: '#1e4e79',
+        isRecruiting: false,
+        photo: null,
+        order: 24
+      },
+      {
+        id: 'node-r1-p5',
+        parentId: 'node-rfm-1',
+        title: 'Provincial Finance Manager',
+        name: 'Recruiting Staff',
+        coverage: 'Kandal (4), Tboung Khmum (1), Kampong Cham (1)',
+        macCount: 6,
+        department: 'region1',
+        zone: 'region1',
+        headerColor: '#1e4e79',
+        isRecruiting: true,
+        photo: null,
+        order: 25
+      },
+      {
+        id: 'node-r1-p6',
+        parentId: 'node-rfm-1',
+        title: 'Provincial Finance Manager',
+        name: 'Recruiting Staff',
+        coverage: 'Takeo (4), Prey Veng (1)',
+        macCount: 5,
+        department: 'region1',
+        zone: 'region1',
+        headerColor: '#1e4e79',
+        isRecruiting: true,
+        photo: null,
+        order: 26
+      },
+
+      // Zone C: Region 2 (North & Northwest Regions — 39 MAC)
+      {
+        id: 'node-rfm-2',
+        parentId: 'node-head-finance',
+        title: 'Regional Finance Manager',
+        name: 'Mr. ............................',
+        coverage: 'North & Northwest Regions (39 MAC)',
+        macCount: 0,
+        department: 'region2',
+        zone: 'region2',
+        headerColor: '#6d28d9',
+        isRecruiting: true,
+        photo: null,
+        order: 30
+      },
+      {
+        id: 'node-r2-p1',
+        parentId: 'node-rfm-2',
+        title: 'Provincial Finance Manager',
+        name: 'Suon Prolungserey',
+        coverage: 'Siem Reap (8) • With Finance Assistant',
+        macCount: 8,
+        department: 'region2',
+        zone: 'region2',
+        headerColor: '#6d28d9',
+        isRecruiting: false,
+        photo: null,
+        order: 31
+      },
+      {
+        id: 'node-r2-p2',
+        parentId: 'node-rfm-2',
+        title: 'Provincial Finance Manager',
+        name: 'Ham Leaphea',
+        coverage: 'Banteay Meanchey (6) • Finance Intern Needed',
+        macCount: 6,
+        department: 'region2',
+        zone: 'region2',
+        headerColor: '#6d28d9',
+        isRecruiting: false,
+        photo: null,
+        order: 32
+      },
+      {
+        id: 'node-r2-p3',
+        parentId: 'node-rfm-2',
+        title: 'Provincial Finance Manager',
+        name: 'Leang Sytharoth',
+        coverage: 'Battambang (9), Pailin (1) • With Finance Assistant',
+        macCount: 10,
+        department: 'region2',
+        zone: 'region2',
+        headerColor: '#6d28d9',
+        isRecruiting: false,
+        photo: null,
+        order: 33
+      },
+      {
+        id: 'node-r2-p4',
+        parentId: 'node-rfm-2',
+        title: 'Provincial Finance Manager',
+        name: 'Recruiting Staff',
+        coverage: 'Banteay Meanchey Province (6)',
+        macCount: 6,
+        department: 'region2',
+        zone: 'region2',
+        headerColor: '#6d28d9',
+        isRecruiting: true,
+        photo: null,
+        order: 34
+      },
+      {
+        id: 'node-r2-p5',
+        parentId: 'node-rfm-2',
+        title: 'Provincial Finance Manager',
+        name: 'Recruiting Staff',
+        coverage: 'Oddar Meanchey (5)',
+        macCount: 5,
+        department: 'region2',
+        zone: 'region2',
+        headerColor: '#6d28d9',
+        isRecruiting: true,
+        photo: null,
+        order: 35
+      },
+      {
+        id: 'node-r2-p6',
+        parentId: 'node-rfm-2',
+        title: 'Provincial Finance Manager',
+        name: 'Recruiting Staff',
+        coverage: 'Preah Vihear (3), Stung Treng (1)',
+        macCount: 4,
+        department: 'region2',
+        zone: 'region2',
+        headerColor: '#6d28d9',
+        isRecruiting: true,
+        photo: null,
+        order: 36
+      }
+    ];
+
+    // Normalize & repair any saved nodes so all names, titles, descriptions & MAC counts stay valid
+    function normalizeUmacNodes(rawNodes) {
+      if (!Array.isArray(rawNodes) || rawNodes.length === 0) return DEFAULT_NODES;
+      const defaultMap = new Map(DEFAULT_NODES.map((d) => [d.id, d]));
+      return rawNodes.map((n, idx) => {
+        const def = defaultMap.get(n.id);
+        const title = n.title || (def ? def.title : 'Position');
+        const hasValidName = typeof n.name === 'string' && n.name.trim().length > 0 && !/^\s*\d+\s*$/.test(n.name);
+        const name = hasValidName ? n.name : (def ? def.name : 'Recruiting Staff');
+        const coverage =
+          typeof n.coverage === 'string' && n.coverage.trim().length > 0
+            ? n.coverage
+            : (def ? def.coverage : '');
+        const macCount =
+          typeof n.macCount === 'number' && !Number.isNaN(n.macCount)
+            ? n.macCount
+            : (def ? def.macCount : 0);
+        const zone = n.zone || n.department || (def ? def.zone : 'region1');
+        const department = n.department || zone;
+        const headerColor = n.headerColor || (def ? def.headerColor : '#1e4e79');
+        const isRecruiting =
+          typeof n.isRecruiting === 'boolean'
+            ? n.isRecruiting
+            : (name.includes('....') || name.toLowerCase().includes('recruiting'));
+        return {
+          ...n,
+          title,
+          name,
+          coverage,
+          macCount,
+          zone,
+          department,
+          headerColor,
+          isRecruiting,
+          photo: n.photo || null,
+          order: typeof n.order === 'number' ? n.order : (def ? def.order : idx + 1)
+        };
+      });
+    }
+
+    // Helper: Get initials for staff avatar placeholder
+    function getInitials(name, isRecruiting) {
+      if (!name || isRecruiting || name.includes('....') || name.toLowerCase().includes('recruiting')) {
+        return null;
+      }
+      const cleaned = name
+        .replace(/^(H\.E\.|Mr\.|Ms\.|Mrs\.|Dr\.)\s*/i, '')
+        .trim();
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'UM';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    // Helper: Escape HTML for Word Document Generation
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Build High-Resolution SVG Markup of the Original UMAC / CACU Emblem
+    function buildOriginalUmacLogoSvgMarkup(size = 420) {
+      const rainbowColors = ['#ed1c24', '#f7941d', '#fff200', '#00a651', '#00aeef', '#2e3192'];
+      const rainbowArcs = rainbowColors
+        .map(
+          (col, idx) =>
+            `<circle cx="150" cy="150" r="${99 + idx * 3.1}" fill="none" stroke="${col}" stroke-width="3.2" />`
+        )
+        .join('');
+
+      return `<svg width="${size}" height="${size}" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="umac-ring-export" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#e4cf23" />
+            <stop offset="55%" stop-color="#97c93d" />
+            <stop offset="100%" stop-color="#2ab34b" />
+          </linearGradient>
+          <clipPath id="umac-clip-export">
+            <circle cx="150" cy="150" r="97" />
+          </clipPath>
+          <clipPath id="umac-rb-export">
+            <path d="M 150,150 L 28.7,209.2 L 15.3,141.8 L 36.8,76.5 Z M 150,150 L 263.2,76.5 L 284.7,141.8 L 271.3,209.2 Z" />
+          </clipPath>
+          <path id="umac-top-export" d="M 35,150 A 115,115 0 1,1 265,150" fill="none" />
+          <path id="umac-bot-export" d="M 22,150 A 128,128 0 0,0 278,150" fill="none" />
+        </defs>
+        <circle cx="150" cy="150" r="143" fill="#ffffff" stroke="url(#umac-ring-export)" stroke-width="10" />
+        <g clip-path="url(#umac-rb-export)">${rainbowArcs}</g>
+        <g clip-path="url(#umac-clip-export)">
+          <rect x="44" y="44" width="212" height="212" fill="#3868b2" />
+          <path d="M 48,195 Q 150,132 252,195 L 252,255 L 48,255 Z" fill="#5cb847" />
+          <circle cx="110" cy="96" r="13.5" fill="#ffffff" />
+          <path d="M 73,52 L 86,50 C 88,74 94,95 103,109 C 109,112 117,114 126,113 L 126,121 C 122,122 119,122 116,122 L 125,166 L 114,166 L 113,189 L 104,189 L 103,166 L 98,166 L 95,191 L 86,191 L 88,166 L 76,166 L 91,115 C 81,97 75,74 73,52 Z" fill="#ffffff" />
+          <circle cx="141" cy="106" r="12" fill="#ffffff" />
+          <path d="M 122,113 C 133,116 151,115 166,110 L 167,118 C 159,121 153,122 149,123 L 154,148 L 162,175 L 152,176 L 144,154 L 138,184 L 128,183 L 134,147 L 133,123 C 129,123 125,122 121,121 Z" fill="#ffffff" />
+          <circle cx="184" cy="84" r="15" fill="#ffffff" />
+          <path d="M 162,111 C 169,110 175,107 180,101 L 196,101 C 206,86 213,66 216,46 L 230,50 C 225,73 217,95 205,113 L 210,152 L 222,199 L 210,201 L 195,161 L 185,187 L 174,185 L 182,148 L 180,115 C 174,118 168,119 162,118 Z" fill="#ffffff" />
+          <text x="150" y="205" text-anchor="middle" fill="#1b2a59" font-size="16.5" font-weight="700" font-family="'Noto Sans Khmer', sans-serif">ស.ស.ក</text>
+          <text x="150" y="224" text-anchor="middle" fill="#1b2a59" font-size="17.5" font-weight="800" letter-spacing="1.2" font-family="'Inter', sans-serif">CACU</text>
+        </g>
+        <text fill="#1b2a59" font-size="14.5" font-weight="700" font-family="'Noto Sans Khmer', sans-serif">
+          <textPath href="#umac-top-export" startOffset="50%" text-anchor="middle">សហភាពសហគមន៍កសិកម្មកម្ពុជា</textPath>
+        </text>
+        <text fill="#1b2a59" font-size="15.5" font-weight="700" font-family="'Inter', sans-serif">
+          <textPath href="#umac-bot-export" startOffset="50%" text-anchor="middle">Cambodia Agricultural Cooperative Union</textPath>
+        </text>
+      </svg>`;
+    }
+
+    // Convert SVG markup into a crisp PNG Data URL for reliable embedding in Word, PDF, PSD & TIFF
+    function svgMarkupToPngDataUrl(svgMarkup, size = 420) {
+      return new Promise((resolve) => {
+        try {
+          const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, size, size);
+            URL.revokeObjectURL(url);
+            resolve(canvas.toDataURL('image/png'));
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve(null);
+          };
+          img.src = url;
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    // Build Binary Adobe Photoshop PSD File with Separate Layers
+    function buildLayeredPsdBlob(width, height, layerCanvases) {
+      const chunks = [];
+      const pushBytes = (arr) => chunks.push(new Uint8Array(arr));
+      const pushU16 = (v) => pushBytes([(v >> 8) & 0xff, v & 0xff]);
+      const pushU32 = (v) => pushBytes([(v >>> 24) & 0xff, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff]);
+      const pushI32 = (v) => pushU32(v | 0);
+      const pushStr = (s) => {
+        const arr = [];
+        for (let i = 0; i < s.length; i++) arr.push(s.charCodeAt(i) & 0xff);
+        pushBytes(arr);
+      };
+
+      // 1. File Header (26 bytes)
+      pushStr('8BPS');
+      pushU16(1); // Version
+      pushBytes([0, 0, 0, 0, 0, 0]); // Reserved
+      pushU16(4); // Channels: RGBA
+      pushU32(height);
+      pushU32(width);
+      pushU16(8); // Depth: 8-bit
+      pushU16(3); // Color Mode: RGB
+
+      // 2. Color Mode Data Section (empty)
+      pushU32(0);
+
+      // 3. Image Resources Section (300 DPI resolution info)
+      const resResource = new Uint8Array(28);
+      const resView = new DataView(resResource.buffer);
+      // '8BIM' + 0x03ED + empty pascal string (2 bytes) + length (16)
+      resResource[0] = 0x38; resResource[1] = 0x42; resResource[2] = 0x49; resResource[3] = 0x4d;
+      resView.setUint16(4, 0x03ed);
+      resView.setUint16(6, 0x0000);
+      resView.setUint32(8, 16);
+      resView.setUint32(12, 300 << 16); // hRes 300 DPI
+      resView.setUint16(16, 1);
+      resView.setUint16(18, 1);
+      resView.setUint32(20, 300 << 16); // vRes 300 DPI
+      resView.setUint16(24, 1);
+      resView.setUint16(26, 1);
+      pushU32(resResource.length);
+      pushBytes(resResource);
+
+      // 4. Layer and Mask Information Section
+      const validLayers = layerCanvases.filter((l) => l && l.canvas && l.canvas.width > 0 && l.canvas.height > 0);
+      const layerRecords = [];
+      const layerChannelBlobs = [];
+
+      validLayers.forEach((layer, idx) => {
+        const c = layer.canvas;
+        const w = c.width;
+        const h = c.height;
+        const x = Math.max(0, Math.round(layer.x || 0));
+        const y = Math.max(0, Math.round(layer.y || 0));
+        const ctx = c.getContext('2d');
+        const imgData = ctx.getImageData(0, 0, w, h).data;
+        const pixelCount = w * h;
+
+        const chA = new Uint8Array(2 + pixelCount);
+        const chR = new Uint8Array(2 + pixelCount);
+        const chG = new Uint8Array(2 + pixelCount);
+        const chB = new Uint8Array(2 + pixelCount);
+        // Compression = 0 (Raw)
+        chA[0] = 0; chA[1] = 0;
+        chR[0] = 0; chR[1] = 0;
+        chG[0] = 0; chG[1] = 0;
+        chB[0] = 0; chB[1] = 0;
+
+        for (let p = 0; p < pixelCount; p++) {
+          const o = p * 4;
+          chR[2 + p] = imgData[o];
+          chG[2 + p] = imgData[o + 1];
+          chB[2 + p] = imgData[o + 2];
+          chA[2 + p] = imgData[o + 3];
+        }
+
+        const safeName = (layer.name || `Layer ${idx + 1}`).replace(/[^\x20-\x7e]/g, '_').slice(0, 31);
+        const nameBytesLen = 1 + safeName.length;
+        const paddedNameLen = (nameBytesLen + 3) & ~3;
+        const extraDataLen = 4 + 4 + paddedNameLen; // mask (4) + blending ranges (4) + pascal name
+
+        const rec = [];
+        const rU16 = (v) => rec.push((v >> 8) & 0xff, v & 0xff);
+        const rU32 = (v) => rec.push((v >>> 24) & 0xff, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff);
+
+        rU32(y);
+        rU32(x);
+        rU32(y + h);
+        rU32(x + w);
+        rU16(4); // 4 channels: -1 (Alpha), 0 (R), 1 (G), 2 (B)
+
+        const chIds = [0xffff, 0, 1, 2];
+        const chLens = [chA.length, chR.length, chG.length, chB.length];
+        for (let k = 0; k < 4; k++) {
+          rU16(chIds[k]);
+          rU32(chLens[k]);
+        }
+
+        // Blend mode signature '8BIM' + 'norm'
+        rec.push(0x38, 0x42, 0x49, 0x4d, 0x6e, 0x6f, 0x72, 0x6d);
+        rec.push(255); // Opacity
+        rec.push(0);   // Clipping
+        rec.push(0);   // Flags (visible)
+        rec.push(0);   // Filler
+        rU32(extraDataLen);
+        rU32(0); // Layer mask data size
+        rU32(0); // Layer blending ranges size
+        rec.push(safeName.length);
+        for (let i = 0; i < safeName.length; i++) rec.push(safeName.charCodeAt(i));
+        while ((1 + safeName.length + (rec.length - (46 + extraDataLen - paddedNameLen + 1 + safeName.length))) % 4 !== 0) {
+          rec.push(0);
+        }
+
+        layerRecords.push(new Uint8Array(rec));
+        layerChannelBlobs.push(chA, chR, chG, chB);
+      });
+
+      let layerInfoBodyLen = 2; // layer count (int16)
+      layerRecords.forEach((r) => { layerInfoBodyLen += r.length; });
+      layerChannelBlobs.forEach((b) => { layerInfoBodyLen += b.length; });
+      const paddedLayerInfoBodyLen = (layerInfoBodyLen + 1) & ~1;
+      const layerMaskSectionLen = 4 + paddedLayerInfoBodyLen + 4;
+
+      pushU32(layerMaskSectionLen);
+      pushU32(paddedLayerInfoBodyLen);
+      pushU16(validLayers.length);
+      layerRecords.forEach((r) => pushBytes(r));
+      layerChannelBlobs.forEach((b) => pushBytes(b));
+      if (paddedLayerInfoBodyLen > layerInfoBodyLen) pushBytes([0]);
+      pushU32(0); // Global layer mask info length
+
+      // 5. Merged Composite Image Data (Raw RGBA planar)
+      const compositeCanvas = validLayers[0].canvas;
+      const compCtx = compositeCanvas.getContext('2d');
+      const compData = compCtx.getImageData(0, 0, width, height).data;
+      const totalPixels = width * height;
+      const compR = new Uint8Array(totalPixels);
+      const compG = new Uint8Array(totalPixels);
+      const compB = new Uint8Array(totalPixels);
+      const compA = new Uint8Array(totalPixels);
+      for (let p = 0; p < totalPixels; p++) {
+        const o = p * 4;
+        compR[p] = compData[o];
+        compG[p] = compData[o + 1];
+        compB[p] = compData[o + 2];
+        compA[p] = compData[o + 3];
+      }
+      pushU16(0); // Raw compression
+      pushBytes(compR);
+      pushBytes(compG);
+      pushBytes(compB);
+      pushBytes(compA);
+
+      return new Blob(chunks, { type: 'image/vnd.adobe.photoshop' });
+    }
+
+    // Build High-Resolution 300 DPI Uncompressed RGB TIFF File
+    function downloadHighResTiff(canvas, filename) {
+      const width = canvas.width;
+      const height = canvas.height;
+      const ctx = canvas.getContext('2d');
+      const rgba = ctx.getImageData(0, 0, width, height).data;
+      const pixelCount = width * height;
+      const rgbBytes = new Uint8Array(pixelCount * 3);
+
+      for (let i = 0; i < pixelCount; i++) {
+        const s = i * 4;
+        const d = i * 3;
+        rgbBytes[d] = rgba[s];
+        rgbBytes[d + 1] = rgba[s + 1];
+        rgbBytes[d + 2] = rgba[s + 2];
+      }
+
+      const numTags = 12;
+      const headerSize = 8;
+      const ifdSize = 2 + numTags * 12 + 4;
+      const extraOffset = headerSize + ifdSize;
+      // Extra data: BitsPerSample (6 bytes) + XResolution (8 bytes) + YResolution (8 bytes) = 22 bytes
+      const bpsOffset = extraOffset;
+      const xResOffset = extraOffset + 6;
+      const yResOffset = extraOffset + 14;
+      const imageDataOffset = extraOffset + 22;
+
+      const headerAndIfd = new ArrayBuffer(imageDataOffset);
+      const view = new DataView(headerAndIfd);
+
+      // Little-endian TIFF header 'II' + 42 + IFD offset 8
+      view.setUint8(0, 0x49);
+      view.setUint8(1, 0x49);
+      view.setUint16(2, 42, true);
+      view.setUint32(4, headerSize, true);
+
+      let pos = headerSize;
+      view.setUint16(pos, numTags, true);
+      pos += 2;
+
+      const writeTag = (tag, type, count, valueOrOffset) => {
+        view.setUint16(pos, tag, true);
+        view.setUint16(pos + 2, type, true);
+        view.setUint32(pos + 4, count, true);
+        view.setUint32(pos + 8, valueOrOffset, true);
+        pos += 12;
+      };
+
+      writeTag(256, 4, 1, width);              // ImageWidth
+      writeTag(257, 4, 1, height);             // ImageLength
+      writeTag(258, 3, 3, bpsOffset);          // BitsPerSample (8,8,8)
+      writeTag(259, 3, 1, 1);                  // Compression = None
+      writeTag(262, 3, 1, 2);                  // PhotometricInterpretation = RGB
+      writeTag(273, 4, 1, imageDataOffset);    // StripOffsets
+      writeTag(277, 3, 1, 3);                  // SamplesPerPixel = 3
+      writeTag(278, 4, 1, height);             // RowsPerStrip
+      writeTag(279, 4, 1, rgbBytes.length);    // StripByteCounts
+      writeTag(282, 5, 1, xResOffset);         // XResolution (300/1)
+      writeTag(283, 5, 1, yResOffset);         // YResolution (300/1)
+      writeTag(296, 3, 1, 2);                  // ResolutionUnit = Inch
+
+      view.setUint32(pos, 0, true); // Next IFD = 0
+
+      // BitsPerSample values (8, 8, 8)
+      view.setUint16(bpsOffset, 8, true);
+      view.setUint16(bpsOffset + 2, 8, true);
+      view.setUint16(bpsOffset + 4, 8, true);
+
+      // XResolution & YResolution (300 DPI)
+      view.setUint32(xResOffset, 300, true);
+      view.setUint32(xResOffset + 4, 1, true);
+      view.setUint32(yResOffset, 300, true);
+      view.setUint32(yResOffset + 4, 1, true);
+
+      const tiffBlob = new Blob([new Uint8Array(headerAndIfd), rgbBytes], { type: 'image/tiff' });
+      const url = URL.createObjectURL(tiffBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // Official Original UMAC / CACU Vector Emblem Component
+    function UmacLogo({ size = 64 }) {
+      const uid = useId().replace(/:/g, '');
+      const ringGradId = `umac-ring-${uid}`;
+      const clipId = `umac-clip-${uid}`;
+      const rainbowClipId = `umac-rb-clip-${uid}`;
+      const topArcId = `umac-top-arc-${uid}`;
+      const botArcId = `umac-bot-arc-${uid}`;
+
+      const rainbowColors = ['#ed1c24', '#f7941d', '#fff200', '#00a651', '#00aeef', '#2e3192'];
+
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 300 300"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-label="Original UMAC Logo - Cambodia Agricultural Cooperative Union"
+          className="block select-none"
+        >
+          <defs>
+            <linearGradient id={ringGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#e4cf23" />
+              <stop offset="55%" stopColor="#97c93d" />
+              <stop offset="100%" stopColor="#2ab34b" />
+            </linearGradient>
+
+            <clipPath id={clipId}>
+              <circle cx="150" cy="150" r="97" />
+            </clipPath>
+
+            <clipPath id={rainbowClipId}>
+              <path d="M 150,150 L 28.7,209.2 L 15.3,141.8 L 36.8,76.5 Z M 150,150 L 263.2,76.5 L 284.7,141.8 L 271.3,209.2 Z" />
+            </clipPath>
+
+            <path id={topArcId} d="M 35,150 A 115,115 0 1,1 265,150" fill="none" />
+            <path id={botArcId} d="M 22,150 A 128,128 0 0,0 278,150" fill="none" />
+          </defs>
+
+          {/* Outer White Base & Yellow-to-Green Gradient Ring */}
+          <circle cx="150" cy="150" r="143" fill="#ffffff" stroke={`url(#${ringGradId})`} strokeWidth="10" />
+
+          {/* Left & Right Curved Rainbow Bands */}
+          <g clipPath={`url(#${rainbowClipId})`}>
+            {rainbowColors.map((col, idx) => (
+              <circle
+                key={col}
+                cx="150"
+                cy="150"
+                r={99 + idx * 3.1}
+                fill="none"
+                stroke={col}
+                strokeWidth="3.2"
+              />
+            ))}
+          </g>
+
+          {/* Inner Sky, Green Hill & Three Linked Figures */}
+          <g clipPath={`url(#${clipId})`}>
+            <rect x="44" y="44" width="212" height="212" fill="#3868b2" />
+            <path d="M 48,195 Q 150,132 252,195 L 252,255 L 48,255 Z" fill="#5cb847" />
+
+            {/* Left Figure (Woman in Flared Dress + Raised Left Arm) */}
+            <circle cx="110" cy="96" r="13.5" fill="#ffffff" />
+            <path
+              d="M 73,52 L 86,50 C 88,74 94,95 103,109 C 109,112 117,114 126,113 L 126,121 C 122,122 119,122 116,122 L 125,166 L 114,166 L 113,189 L 104,189 L 103,166 L 98,166 L 95,191 L 86,191 L 88,166 L 76,166 L 91,115 C 81,97 75,74 73,52 Z"
+              fill="#ffffff"
+            />
+
+            {/* Center Figure (Child Linked With Both Parents) */}
+            <circle cx="141" cy="106" r="12" fill="#ffffff" />
+            <path
+              d="M 122,113 C 133,116 151,115 166,110 L 167,118 C 159,121 153,122 149,123 L 154,148 L 162,175 L 152,176 L 144,154 L 138,184 L 128,183 L 134,147 L 133,123 C 129,123 125,122 121,121 Z"
+              fill="#ffffff"
+            />
+
+            {/* Right Figure (Man + Raised Right Arm) */}
+            <circle cx="184" cy="84" r="15" fill="#ffffff" />
+            <path
+              d="M 162,111 C 169,110 175,107 180,101 L 196,101 C 206,86 213,66 216,46 L 230,50 C 225,73 217,95 205,113 L 210,152 L 222,199 L 210,201 L 195,161 L 185,187 L 174,185 L 182,148 L 180,115 C 174,118 168,119 162,118 Z"
+              fill="#ffffff"
+            />
+
+            {/* Khmer & English Acronym on Green Hill */}
+            <text
+              x="150"
+              y="205"
+              textAnchor="middle"
+              fill="#1b2a59"
+              fontSize="16.5"
+              fontWeight="700"
+              fontFamily="'Noto Sans Khmer', sans-serif"
+            >
+              ស.ស.ក
+            </text>
+            <text
+              x="150"
+              y="224"
+              textAnchor="middle"
+              fill="#1b2a59"
+              fontSize="17.5"
+              fontWeight="800"
+              letterSpacing="1.2"
+              fontFamily="'Inter', sans-serif"
+            >
+              CACU
+            </text>
+          </g>
+
+          {/* Top Curved Khmer Title */}
+          <text
+            fill="#1b2a59"
+            fontSize="14.5"
+            fontWeight="700"
+            fontFamily="'Noto Sans Khmer', sans-serif"
+          >
+            <textPath href={`#${topArcId}`} startOffset="50%" textAnchor="middle">
+              សហភាពសហគមន៍កសិកម្មកម្ពុជា
+            </textPath>
+          </text>
+
+          {/* Bottom Curved English Title */}
+          <text
+            fill="#1b2a59"
+            fontSize="15.5"
+            fontWeight="700"
+            fontFamily="'Inter', sans-serif"
+          >
+            <textPath href={`#${botArcId}`} startOffset="50%" textAnchor="middle">
+              Cambodia Agricultural Cooperative Union
+            </textPath>
+          </text>
+        </svg>
+      );
+    }
+
+    // Customizable Staff Photo Frame Component
+    function PhotoFrame({ node, frameStyle = 'circle-blue', size = 'lg' }) {
+      const sizeMap = {
+        sm: 'w-11 h-11 text-xs',
+        md: 'w-14 h-14 text-sm',
+        lg: 'w-16 h-16 sm:w-[70px] sm:h-[70px] text-base',
+        xl: 'w-20 h-20 text-lg'
+      };
+      const dimClass = sizeMap[size] || sizeMap.lg;
+      const initials = getInitials(node.name, node.isRecruiting);
+
+      let frameClass = 'rounded-full border-[2.5px] border-[#1e4e79] bg-slate-100';
+      if (frameStyle === 'circle-gold') {
+        frameClass = 'rounded-full border-[3px] border-amber-500 ring-2 ring-amber-200 bg-amber-50';
+      } else if (frameStyle === 'rounded-square') {
+        frameClass = 'rounded-2xl border-[2.5px] border-[#1e4e79] bg-slate-100';
+      } else if (frameStyle === 'hexagon') {
+        frameClass = 'frame-hexagon bg-[#1e4e79] p-[2.5px]';
+      } else if (frameStyle === 'borderless') {
+        frameClass = 'rounded-full shadow-md border border-slate-200 bg-slate-100';
+      }
+
+      if (frameStyle === 'hexagon') {
+        return (
+          <div className={`${dimClass} ${frameClass} flex items-center justify-center overflow-hidden mx-auto`}>
+            <div className="w-full h-full frame-hexagon bg-slate-100 flex items-center justify-center overflow-hidden">
+              {node.photo ? (
+                <img src={node.photo} alt={node.name} className="w-full h-full object-cover" />
+              ) : initials ? (
+                <span className="font-extrabold text-[#1e4e79]">{initials}</span>
+              ) : (
+                <span className="text-slate-400 text-base">📷</span>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className={`${dimClass} ${frameClass} flex items-center justify-center overflow-hidden mx-auto relative`}>
+          {node.photo ? (
+            <img src={node.photo} alt={node.name} className="w-full h-full object-cover" />
+          ) : initials ? (
+            <span className="font-extrabold text-[#1e4e79]">{initials}</span>
+          ) : (
+            <span className="text-slate-400 text-base">📷</span>
+          )}
+        </div>
+      );
+    }
+
+    // Interactive High-Resolution Staff Portrait Crop & Edit Studio Modal (600x600px output)
+    function PhotoCropModal({ isOpen, imageSrc, staffName, onClose, onSaveCropped }) {
+      const [zoom, setZoom] = useState(1.1);
+      const [rotation, setRotation] = useState(0);
+      const [offsetX, setOffsetX] = useState(0);
+      const [offsetY, setOffsetY] = useState(0);
+      const [brightness, setBrightness] = useState(100);
+      const [contrast, setContrast] = useState(100);
+      const [isDraggingImg, setIsDraggingImg] = useState(false);
+      const dragStartRef = useRef({ x: 0, y: 0, ox: 0, oy: 0 });
+      const imgRef = useRef(null);
+
+      useEffect(() => {
+        if (isOpen) {
+          setZoom(1.1);
+          setRotation(0);
+          setOffsetX(0);
+          setOffsetY(0);
+          setBrightness(100);
+          setContrast(100);
+        }
+      }, [isOpen, imageSrc]);
+
+      if (!isOpen || !imageSrc) return null;
+
+      const handlePointerDown = (e) => {
+        e.preventDefault();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        setIsDraggingImg(true);
+        dragStartRef.current = { x: clientX, y: clientY, ox: offsetX, oy: offsetY };
+      };
+
+      const handlePointerMove = (e) => {
+        if (!isDraggingImg) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        setOffsetX(dragStartRef.current.ox + (clientX - dragStartRef.current.x));
+        setOffsetY(dragStartRef.current.oy + (clientY - dragStartRef.current.y));
+      };
+
+      const handlePointerUp = () => {
+        setIsDraggingImg(false);
+      };
+
+      const handleExportCrop = () => {
+        const img = imgRef.current;
+        if (!img) return;
+        const outSize = 600;
+        const previewBoxSize = 260;
+        const scaleRatio = outSize / previewBoxSize;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = outSize;
+        canvas.height = outSize;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, outSize, outSize);
+        ctx.filter = `brightness(${brightness}%) contrast(${contrast}%)`;
+
+        const natW = img.naturalWidth || 400;
+        const natH = img.naturalHeight || 400;
+        const baseScale = Math.max(previewBoxSize / natW, previewBoxSize / natH);
+        const drawW = natW * baseScale * zoom * scaleRatio;
+        const drawH = natH * baseScale * zoom * scaleRatio;
+
+        ctx.save();
+        ctx.translate(outSize / 2 + offsetX * scaleRatio, outSize / 2 + offsetY * scaleRatio);
+        ctx.rotate((rotation * Math.PI) / 180);
+        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
+
+        const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        onSaveCropped(croppedDataUrl);
+      };
+
+      return (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden"
+          >
+            <div className="bg-[#1e4e79] text-white px-5 py-3.5 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-extrabold">✂️ Crop &amp; Edit Staff Portrait (600×600 HD)</h3>
+                <p className="text-[11px] text-blue-200">{staffName || 'UMAC Staff Member'}</p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              {/* Interactive Drag Viewport */}
+              <div
+                onMouseDown={handlePointerDown}
+                onMouseMove={handlePointerMove}
+                onMouseUp={handlePointerUp}
+                onMouseLeave={handlePointerUp}
+                onTouchStart={handlePointerDown}
+                onTouchMove={handlePointerMove}
+                onTouchEnd={handlePointerUp}
+                className="relative w-[260px] h-[260px] mx-auto rounded-2xl overflow-hidden bg-slate-900 border-2 border-slate-300 cursor-grab active:cursor-grabbing select-none"
+              >
+                <img
+                  ref={imgRef}
+                  src={imageSrc}
+                  alt="Crop Preview"
+                  draggable={false}
+                  style={{
+                    transform: `translate(-50%, -50%) translate(${offsetX}px, ${offsetY}px) rotate(${rotation}deg) scale(${zoom})`,
+                    filter: `brightness(${brightness}%) contrast(${contrast}%)`,
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    maxWidth: 'none',
+                    maxHeight: 'none',
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover'
+                  }}
+                />
+                {/* Circular Frame Guide Overlay */}
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <div className="w-[220px] h-[220px] rounded-full border-[3px] border-white shadow-[0_0_0_9999px_rgba(15,23,42,0.52)]" />
+                </div>
+                <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-semibold">
+                  Drag image to center face
+                </span>
+              </div>
+
+              {/* Sliders & Rotation Controls */}
+              <div className="space-y-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200 text-xs">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-bold text-slate-700 w-20">Zoom ({Math.round(zoom * 100)}%)</span>
+                  <input
+                    type="range"
+                    min="0.6"
+                    max="3.5"
+                    step="0.05"
+                    value={zoom}
+                    onChange={(e) => setZoom(parseFloat(e.target.value))}
+                    className="flex-grow accent-[#1e4e79]"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-bold text-slate-700 w-20">Brightness</span>
+                  <input
+                    type="range"
+                    min="60"
+                    max="150"
+                    value={brightness}
+                    onChange={(e) => setBrightness(parseInt(e.target.value, 10))}
+                    className="flex-grow accent-[#1e4e79]"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-bold text-slate-700 w-20">Contrast</span>
+                  <input
+                    type="range"
+                    min="60"
+                    max="150"
+                    value={contrast}
+                    onChange={(e) => setContrast(parseInt(e.target.value, 10))}
+                    className="flex-grow accent-[#1e4e79]"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between pt-1">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setRotation((r) => (r - 90) % 360)}
+                      className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg font-bold text-slate-700"
+                    >
+                      ↺ -90°
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRotation((r) => (r + 90) % 360)}
+                      className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg font-bold text-slate-700"
+                    >
+                      ↻ +90°
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setZoom(1.1);
+                      setRotation(0);
+                      setOffsetX(0);
+                      setOffsetY(0);
+                      setBrightness(100);
+                      setContrast(100);
+                    }}
+                    className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg font-bold text-slate-700"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportCrop}
+                  className="px-4 py-2 bg-[#1e4e79] hover:bg-[#153a5b] text-white font-extrabold rounded-xl shadow"
+                >
+                  ✓ Apply &amp; Save Photo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Official DOCX-Styled Card with Centered Middle Description Box, Photo Frame, Quick Upload, Crop & Move
+    function OfficialDocxCard({
+      node,
+      allNodes = [],
+      frameStyle,
+      cardSize = 'standard',
+      heightClass = '',
+      isSelected = false,
+      onEdit,
+      onAddSub,
+      onMove,
+      onQuickPhoto,
+      onCropExisting,
+      draggedNodeId,
+      dragOverNodeId,
+      onDragStart,
+      onDragOver,
+      onDrop
+    }) {
+      const isCompact = cardSize === 'compact';
+      const isLarge = cardSize === 'large';
+      const isDragging = draggedNodeId === node.id;
+      const isDragOver = dragOverNodeId === node.id && draggedNodeId !== node.id;
+      const parentNode = useMemo(
+        () => (node.parentId ? allNodes.find((n) => n.id === node.parentId) : null),
+        [allNodes, node.parentId]
+      );
+
+      return (
+        <div
+          draggable
+          onDragStart={(e) => {
+            e.stopPropagation();
+            if (onDragStart) onDragStart(node.id);
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (onDragOver && dragOverNodeId !== node.id) onDragOver(node.id);
+          }}
+          onDragLeave={() => {
+            if (onDragOver && dragOverNodeId === node.id) onDragOver(null);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (onDrop) onDrop(draggedNodeId, node.id);
+          }}
+          onClick={() => onEdit && onEdit(node)}
+          className={`docx-card ${heightClass} overflow-hidden flex flex-col justify-between cursor-pointer select-none ${
+            isSelected ? 'docx-card-selected' : ''
+          } ${isDragging ? 'docx-card-dragging' : ''} ${isDragOver ? 'docx-card-dragover' : ''}`}
+        >
+          {/* Colored Top Banner */}
+          <div
+            style={{ backgroundColor: node.headerColor || '#1e4e79' }}
+            className="card-header-bar px-2.5 py-1.5 text-white flex items-center justify-between gap-1 shrink-0 rounded-t-[10px]"
+          >
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onMove) onMove(node.id, -1);
+              }}
+              title="Move Left / Earlier"
+              className="no-print no-export w-5 h-5 rounded bg-slate-950/35 hover:bg-slate-950/55 text-white text-[10px] flex items-center justify-center shrink-0"
+            >
+              ◀
+            </button>
+
+            <h3
+              className={`font-bold text-center leading-tight flex-grow flex items-center justify-center ${
+                isCompact ? 'text-[11px]' : 'text-xs sm:text-[13px]'
+              }`}
+            >
+              {node.title}
+            </h3>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onMove) onMove(node.id, 1);
+              }}
+              title="Move Right / Later"
+              className="no-print no-export w-5 h-5 rounded bg-slate-950/35 hover:bg-slate-950/55 text-white text-[10px] flex items-center justify-center shrink-0"
+            >
+              ▶
+            </button>
+          </div>
+
+          {/* Card Body: Photo Frame + Staff Name, Coverage & MAC Badge */}
+          <div className={`${isCompact ? 'p-2.5' : isLarge ? 'p-4' : 'p-3'} flex-grow flex flex-col items-center justify-center text-center`}>
+            <div className="relative group/photo shrink-0 pt-0.5">
+              <PhotoFrame node={node} frameStyle={frameStyle} size={isCompact ? 'md' : isLarge ? 'xl' : 'lg'} />
+              {onQuickPhoto && (
+                <label
+                  onClick={(e) => e.stopPropagation()}
+                  title="Upload & Crop Photo"
+                  className="no-print no-export opacity-0 group-hover/photo:opacity-100 transition absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#1e4e79] hover:bg-[#153a5b] text-white text-[11px] flex items-center justify-center shadow cursor-pointer border border-white"
+                >
+                  📷
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files[0]) {
+                        onQuickPhoto(node.id, e.target.files[0]);
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              )}
+              {node.photo && onCropExisting && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onCropExisting(node.id);
+                  }}
+                  title="Crop / Adjust Portrait"
+                  className="no-print no-export opacity-0 group-hover/photo:opacity-100 transition absolute -bottom-1 -left-1 w-6 h-6 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] flex items-center justify-center shadow cursor-pointer border border-white font-bold"
+                >
+                  ✂️
+                </button>
+              )}
+            </div>
+
+            {/* Centered Card Text Block (Clean Layout Matching Classic Version & Centered Exports) */}
+            <div className="middle-desc-box w-full table mt-2">
+              <div className="middle-desc-inner table-cell align-middle text-center px-1.5 py-1">
+                <h4
+                  className={`font-extrabold ${
+                    isCompact ? 'text-xs' : isLarge ? 'text-base sm:text-lg' : 'text-sm'
+                  } leading-snug text-center w-full ${node.isRecruiting ? 'text-rose-600' : 'text-slate-900'}`}
+                >
+                  {node.name}
+                </h4>
+
+                {node.coverage && (
+                  <p className={`text-slate-600 font-medium mt-0.5 leading-snug text-center w-full ${isCompact ? 'text-[10px]' : 'text-[11px]'}`}>
+                    {node.coverage}
+                  </p>
+                )}
+
+                {node.macCount > 0 && (
+                  <div className="w-full flex items-center justify-center mt-1.5">
+                    <span className="export-pill inline-flex items-center justify-center px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[10px] font-extrabold leading-none">
+                      ({node.macCount} MAC)
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Card Footer: Reporting Line + "+ Sub" + "Design" */}
+          <div className="no-print no-export px-3 py-2 bg-white border-t border-slate-200/80 rounded-b-[10px] flex items-center justify-between gap-1.5 text-[10px] shrink-0">
+            <span className="text-slate-600 font-semibold truncate" title={parentNode ? `Reports to ${parentNode.title}` : 'Top National Level'}>
+              {parentNode ? `↑ ${parentNode.title}` : '★ Top National Level'}
+            </span>
+
+            <div className="flex items-center gap-1 shrink-0">
+              {onAddSub && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAddSub(node);
+                  }}
+                  title={`Add Sub-Position under ${node.title}`}
+                  className="px-2 py-0.5 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold transition"
+                >
+                  + Sub
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (onEdit) onEdit(node);
+                }}
+                className="px-2.5 py-0.5 rounded bg-[#1b365d] hover:bg-[#122642] text-white font-bold transition"
+              >
+                Design
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Wrapper that renders a Main Card and any Sub-Positions created directly under it
+    function CardWithSubs({
+      node,
+      allNodes,
+      frameStyle,
+      cardSize = 'standard',
+      heightClass = '',
+      isSelectedId,
+      onEdit,
+      onAddSub,
+      onMove,
+      onQuickPhoto,
+      onCropExisting,
+      draggedNodeId,
+      dragOverNodeId,
+      onDragStart,
+      onDragOver,
+      onDrop
+    }) {
+      const subNodes = useMemo(
+        () =>
+          allNodes
+            .filter((n) => n.parentId === node.id && !!n.isSubPosition)
+            .sort((a, b) => (a.order || 0) - (b.order || 0)),
+        [allNodes, node.id]
+      );
+
+      return (
+        <div className="flex flex-col">
+          <OfficialDocxCard
+            node={node}
+            allNodes={allNodes}
+            frameStyle={frameStyle}
+            cardSize={cardSize}
+            heightClass={heightClass}
+            isSelected={isSelectedId === node.id}
+            onEdit={onEdit}
+            onAddSub={onAddSub}
+            onMove={onMove}
+            onQuickPhoto={onQuickPhoto}
+            onCropExisting={onCropExisting}
+            draggedNodeId={draggedNodeId}
+            dragOverNodeId={dragOverNodeId}
+            onDragStart={onDragStart}
+            onDragOver={onDragOver}
+            onDrop={onDrop}
+          />
+
+          {subNodes.length > 0 && (
+            <div className="mt-2 pl-2.5 border-l-2 border-emerald-500/80 space-y-2">
+              <div className="flex items-center justify-between gap-1 text-[10px] font-extrabold text-emerald-900 bg-emerald-50/90 px-2 py-0.5 rounded-md border border-emerald-200/80">
+                <span className="truncate">↳ Sub-Positions under {node.title}</span>
+                <span className="shrink-0 bg-emerald-700 text-white px-1.5 py-0.2 rounded-full text-[9px]">
+                  {subNodes.length}
+                </span>
+              </div>
+              {subNodes.map((sub) => (
+                <CardWithSubs
+                  key={sub.id}
+                  node={sub}
+                  allNodes={allNodes}
+                  frameStyle={frameStyle}
+                  cardSize="compact"
+                  heightClass="min-h-[205px]"
+                  isSelectedId={isSelectedId}
+                  onEdit={onEdit}
+                  onAddSub={onAddSub}
+                  onMove={onMove}
+                  onQuickPhoto={onQuickPhoto}
+                  onCropExisting={onCropExisting}
+                  draggedNodeId={draggedNodeId}
+                  dragOverNodeId={dragOverNodeId}
+                  onDragStart={onDragStart}
+                  onDragOver={onDragOver}
+                  onDrop={onDrop}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Hierarchical Organogram Tree Node Component
+    function TreeNodeItem({ node, allNodes, frameStyle, onEdit, onAddChild }) {
+      const children = useMemo(
+        () =>
+          allNodes
+            .filter((n) => n.parentId === node.id)
+            .sort((a, b) => (a.order || 0) - (b.order || 0)),
+        [allNodes, node.id]
+      );
+
+      return (
+        <div className="flex flex-col items-center">
+          <div className="w-[240px]">
+            <OfficialDocxCard
+              node={node}
+              frameStyle={frameStyle}
+              cardSize="compact"
+              onEdit={onEdit}
+            />
+            {onAddChild && (
+              <div className="flex justify-center mt-1 no-print">
+                <button
+                  type="button"
+                  onClick={() => onAddChild(node.id)}
+                  className="px-2 py-0.5 rounded-full bg-slate-200 hover:bg-[#1e4e79] hover:text-white text-slate-700 text-[10px] font-bold transition"
+                >
+                  + Add Subordinate
+                </button>
+              </div>
+            )}
+          </div>
+
+          {children.length > 0 && (
+            <div className="flex flex-col items-center mt-2">
+              <div className="w-0.5 h-5 bg-slate-400" />
+              <div className="flex flex-wrap justify-center gap-4 pt-3 border-t-2 border-slate-300">
+                {children.map((child) => (
+                  <TreeNodeItem
+                    key={child.id}
+                    node={child}
+                    allNodes={allNodes}
+                    frameStyle={frameStyle}
+                    onEdit={onEdit}
+                    onAddChild={onAddChild}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function App() {
+      // Load initial saved data from local storage if available
+      const initialSaved = useMemo(() => {
+        try {
+          const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
+              return {
+                ...parsed,
+                nodes: normalizeUmacNodes(parsed.nodes)
+              };
+            }
+          }
+        } catch (e) {
+          console.warn('Could not read local saved UMAC state:', e);
+        }
+        return null;
+      }, []);
+
+      const [nodes, setNodes] = useState(() => (initialSaved ? initialSaved.nodes : DEFAULT_NODES));
+      const [frameStyle, setFrameStyle] = useState(() => (initialSaved && initialSaved.frameStyle ? initialSaved.frameStyle : 'circle-blue'));
+      const [customLogo, setCustomLogo] = useState(() => (initialSaved && initialSaved.customLogo ? initialSaved.customLogo : null));
+      const [originalLogoPngUrl, setOriginalLogoPngUrl] = useState(null);
+
+      // UI & View Controls
+      const [viewMode, setViewMode] = useState('cards'); // 'cards' | 'tree' | 'table'
+      const [cardSize, setCardSize] = useState('standard'); // 'compact' | 'standard' | 'large'
+      const [filterZone, setFilterZone] = useState('all');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [isMaxOverview, setIsMaxOverview] = useState(false);
+
+      // Live Position Designer Selection
+      const [selectedNodeId, setSelectedNodeId] = useState(null);
+      const selectedNode = useMemo(
+        () => nodes.find((n) => n.id === selectedNodeId) || null,
+        [nodes, selectedNodeId]
+      );
+
+      // Drag & Drop State
+      const [draggedNodeId, setDraggedNodeId] = useState(null);
+      const [dragOverNodeId, setDragOverNodeId] = useState(null);
+
+      // Modals & Status
+      const [cropModalState, setCropModalState] = useState({ isOpen: false, nodeId: null, imageSrc: null });
+      const [isPhotosModalOpen, setIsPhotosModalOpen] = useState(false);
+      const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+      const [confirmDeleteNode, setConfirmDeleteNode] = useState(null);
+      const [confirmResetModal, setConfirmResetModal] = useState(false);
+      const [toastMsg, setToastMsg] = useState(null);
+      const [isExporting, setIsExporting] = useState(false);
+
+      // Cloud Sync Status
+      const [fbStatus, setFbStatus] = useState({
+        ready: false,
+        userId: null,
+        syncing: false,
+        lastSaved: null
+      });
+
+      const exportAreaRef = useRef(null);
+      const importInputRef = useRef(null);
+      const topUpdatePhotoInputRef = useRef(null);
+      const uploadLogoInputRef = useRef(null);
+      const showToast = useCallback((text) => {
+        setToastMsg(text);
+        setTimeout(() => {
+          setToastMsg((prev) => (prev === text ? null : prev));
+        }, 3200);
+      }, []);
+
+      // Pre-render Original UMAC Logo PNG for Word & Canvas Exports
+      useEffect(() => {
+        const svgMarkup = buildOriginalUmacLogoSvgMarkup(420);
+        svgMarkupToPngDataUrl(svgMarkup, 420).then((pngUrl) => {
+          if (pngUrl) setOriginalLogoPngUrl(pngUrl);
+        });
+      }, []);
+
+      // Keyboard Esc Support to Close Any Open Modal
+      useEffect(() => {
+        const handleKeyDown = (e) => {
+          if (e.key === 'Escape') {
+            setCropModalState({ isOpen: false, nodeId: null, imageSrc: null });
+            setIsPhotosModalOpen(false);
+            setIsShareModalOpen(false);
+            setConfirmDeleteNode(null);
+            setConfirmResetModal(false);
+            setSelectedNodeId(null);
+          }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+      }, []);
+
+      // Listen for Firebase Auth Ready & Subscribe to Shared UMAC Document
+      useEffect(() => {
+        let unsubscribe = null;
+
+        const attachListener = () => {
+          const fb = window.__UMAC_FB__;
+          if (!fb || !fb.ready || !fb.db || !fb.userId) return;
+
+          setFbStatus((prev) => ({ ...prev, ready: true, userId: fb.userId }));
+          const sharedDocRef = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'umac_org_state', 'master_v1');
+
+          unsubscribe = fb.onSnapshot(
+            sharedDocRef,
+            (snap) => {
+              if (snap.exists()) {
+                const data = snap.data();
+                if (data && Array.isArray(data.nodes) && data.nodes.length > 0) {
+                  const cleanNodes = normalizeUmacNodes(data.nodes);
+                  setNodes(cleanNodes);
+                  if (data.frameStyle) setFrameStyle(data.frameStyle);
+                  if (data.customLogo !== undefined) setCustomLogo(data.customLogo);
+                  try {
+                    localStorage.setItem(
+                      LOCAL_STORAGE_KEY,
+                      JSON.stringify({
+                        nodes: cleanNodes,
+                        frameStyle: data.frameStyle || 'circle-blue',
+                        customLogo: data.customLogo || null
+                      })
+                    );
+                  } catch (e) {}
+                }
+              }
+            },
+            (err) => {
+              console.warn('Firestore snapshot warning:', err);
+            }
+          );
+        };
+
+        if (window.__UMAC_FB__ && window.__UMAC_FB__.ready) {
+          attachListener();
+        }
+        const onFbEvent = () => attachListener();
+        window.addEventListener('umac-fb-status', onFbEvent);
+
+        return () => {
+          window.removeEventListener('umac-fb-status', onFbEvent);
+          if (unsubscribe) unsubscribe();
+        };
+      }, []);
+
+      // Persist State to Both Local Storage & Shared Firestore Database
+      const persistState = useCallback(
+        async (nextNodes, nextFrameStyle = frameStyle, notify = false, nextCustomLogo = customLogo) => {
+          try {
+            localStorage.setItem(
+              LOCAL_STORAGE_KEY,
+              JSON.stringify({
+                nodes: nextNodes,
+                frameStyle: nextFrameStyle,
+                customLogo: nextCustomLogo
+              })
+            );
+          } catch (e) {
+            console.warn('Local storage quota notice:', e);
+          }
+
+          const fb = window.__UMAC_FB__;
+          if (fb && fb.ready && fb.db && fb.userId) {
+            try {
+              setFbStatus((prev) => ({ ...prev, syncing: true }));
+              const sharedDocRef = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'umac_org_state', 'master_v1');
+              await fb.setDoc(sharedDocRef, {
+                nodes: nextNodes,
+                frameStyle: nextFrameStyle,
+                customLogo: nextCustomLogo,
+                updatedAt: new Date().toISOString(),
+                updatedBy: fb.userId
+              });
+              setFbStatus((prev) => ({
+                ...prev,
+                syncing: false,
+                lastSaved: new Date().toLocaleTimeString()
+              }));
+              if (notify) showToast('✓ All UMAC changes & portraits saved to shared cloud!');
+            } catch (err) {
+              console.warn('Cloud save error:', err);
+              setFbStatus((prev) => ({ ...prev, syncing: false }));
+              if (notify) showToast('✓ Saved locally on this device!');
+            }
+          } else if (notify) {
+            showToast('✓ All UMAC changes & portraits saved!');
+          }
+        },
+        [frameStyle, customLogo, showToast]
+      );
+
+      // Refresh from Cloud / Local Storage
+      const handleRefreshData = async () => {
+        const fb = window.__UMAC_FB__;
+        if (fb && fb.ready && fb.db && fb.userId) {
+          try {
+            setFbStatus((prev) => ({ ...prev, syncing: true }));
+            const sharedDocRef = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'umac_org_state', 'master_v1');
+            const snap = await fb.getDoc(sharedDocRef);
+            if (snap.exists()) {
+              const data = snap.data();
+              if (data && Array.isArray(data.nodes) && data.nodes.length > 0) {
+                setNodes(normalizeUmacNodes(data.nodes));
+                if (data.frameStyle) setFrameStyle(data.frameStyle);
+                if (data.customLogo !== undefined) setCustomLogo(data.customLogo);
+              }
+            }
+            setFbStatus((prev) => ({ ...prev, syncing: false }));
+            showToast('🔄 Refreshed latest UMAC data & portraits!');
+            return;
+          } catch (e) {
+            setFbStatus((prev) => ({ ...prev, syncing: false }));
+          }
+        }
+        try {
+          const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.nodes)) {
+              setNodes(normalizeUmacNodes(parsed.nodes));
+              if (parsed.frameStyle) setFrameStyle(parsed.frameStyle);
+              if (parsed.customLogo !== undefined) setCustomLogo(parsed.customLogo);
+            }
+          }
+          showToast('🔄 Refreshed latest UMAC data!');
+        } catch (e) {
+          showToast('✓ Data is up to date');
+        }
+      };
+
+      // Update Single Node Field & Auto-Persist
+      const handleUpdateNode = (nodeId, patch) => {
+        setNodes((prev) => {
+          const next = prev.map((n) => (n.id === nodeId ? { ...n, ...patch } : n));
+          persistState(next, frameStyle, false);
+          return next;
+        });
+      };
+
+      // Move Position Order Earlier (-1) or Later (+1)
+      const handleMoveNode = (nodeId, direction) => {
+        setNodes((prev) => {
+          const sorted = [...prev].sort((a, b) => (a.order || 0) - (b.order || 0));
+          const target = sorted.find((n) => n.id === nodeId);
+          if (!target) return prev;
+          const peers = sorted.filter((n) => (n.zone || n.department) === (target.zone || target.department));
+          const idx = peers.findIndex((n) => n.id === nodeId);
+          const swapIdx = idx + direction;
+          if (swapIdx < 0 || swapIdx >= peers.length) return prev;
+
+          const peerA = peers[idx];
+          const peerB = peers[swapIdx];
+          const orderA = peerA.order || idx;
+          const orderB = peerB.order || swapIdx;
+
+          const next = prev.map((n) => {
+            if (n.id === peerA.id) return { ...n, order: orderB === orderA ? orderA + direction : orderB };
+            if (n.id === peerB.id) return { ...n, order: orderA };
+            return n;
+          });
+          persistState(next, frameStyle, false);
+          return next;
+        });
+      };
+
+      // Drag-and-Drop Reorder or Reparent Between Cards
+      const handleDropOnCard = (sourceId, targetId) => {
+        setDraggedNodeId(null);
+        setDragOverNodeId(null);
+        if (!sourceId || !targetId || sourceId === targetId) return;
+        setNodes((prev) => {
+          const source = prev.find((n) => n.id === sourceId);
+          const target = prev.find((n) => n.id === targetId);
+          if (!source || !target) return prev;
+          const next = prev.map((n) => {
+            if (n.id === sourceId) {
+              return {
+                ...n,
+                order: target.order || n.order,
+                zone: target.zone || n.zone,
+                department: target.department || n.department
+              };
+            }
+            if (n.id === targetId) {
+              return {
+                ...n,
+                order: (target.order || 0) + 0.1
+              };
+            }
+            return n;
+          });
+          persistState(next, frameStyle, false);
+          return next;
+        });
+      };
+
+      // Add New Position (or Sub-Position strictly under a parent main card)
+      const handleAddPosition = (zone = 'region1', parentId = null, parentNodeObj = null, asSubPosition = false) => {
+        const resolvedParentNode =
+          parentNodeObj || (parentId ? nodes.find((n) => n.id === parentId) : null);
+
+        const effectiveZone = resolvedParentNode
+          ? resolvedParentNode.zone || resolvedParentNode.department || zone
+          : zone;
+
+        const defaultParent =
+          parentId ||
+          (effectiveZone === 'hq'
+            ? 'node-head-finance'
+            : effectiveZone === 'region1'
+            ? 'node-rfm-1'
+            : effectiveZone === 'region2'
+            ? 'node-rfm-2'
+            : 'node-head-finance');
+
+        const defaultColor =
+          resolvedParentNode?.headerColor ||
+          (effectiveZone === 'hq' ? '#0f766e' : effectiveZone === 'region2' ? '#6d28d9' : '#1e4e79');
+
+        const isSubUnderManager = !!asSubPosition && !!resolvedParentNode;
+        const suggestedTitle = isSubUnderManager
+          ? /finance manager/i.test(resolvedParentNode.title || '')
+            ? 'Finance Assistant'
+            : `Assistant ${resolvedParentNode.title || 'Officer'}`
+          : effectiveZone === 'hq'
+          ? 'HQ Finance Officer'
+          : 'Provincial Finance Manager';
+
+        const suggestedCoverage = isSubUnderManager
+          ? `Under ${resolvedParentNode.title} (${resolvedParentNode.name || 'Main Role'})${
+              resolvedParentNode.coverage ? ` • ${resolvedParentNode.coverage}` : ''
+            }`
+          : 'Province Coverage (0)';
+
+        const newId = 'node-' + Date.now();
+        const maxOrder = nodes.reduce((m, n) => Math.max(m, n.order || 0), 0);
+        const newNode = {
+          id: newId,
+          parentId: defaultParent,
+          isSubPosition: isSubUnderManager,
+          title: suggestedTitle,
+          name: 'Recruiting Staff',
+          coverage: suggestedCoverage,
+          macCount: 0,
+          department: effectiveZone,
+          zone: effectiveZone,
+          headerColor: defaultColor,
+          isRecruiting: true,
+          photo: null,
+          order: maxOrder + 1
+        };
+        const next = [...nodes, newNode];
+        setNodes(next);
+        setSelectedNodeId(newId);
+        persistState(next, frameStyle, false);
+        showToast(
+          isSubUnderManager
+            ? `✓ Added "${suggestedTitle}" under ${resolvedParentNode.title} (${resolvedParentNode.name})`
+            : '✓ New position added — customize it in the Designer!'
+        );
+      };
+
+      // Handler for "+ Sub" button on any card so the new sub-position is strictly under that main card
+      const handleAddSubPosition = useCallback(
+        (parentCardNode) => {
+          if (!parentCardNode) return;
+          handleAddPosition(
+            parentCardNode.zone || parentCardNode.department || 'region1',
+            parentCardNode.id,
+            parentCardNode,
+            true
+          );
+        },
+        [nodes, frameStyle]
+      );
+
+      // Duplicate Position
+      const handleDuplicateNode = (nodeToClone) => {
+        const newId = 'node-' + Date.now();
+        const cloned = {
+          ...nodeToClone,
+          id: newId,
+          name: `${nodeToClone.name} (Copy)`,
+          order: (nodeToClone.order || 0) + 0.5
+        };
+        const next = [...nodes, cloned];
+        setNodes(next);
+        setSelectedNodeId(newId);
+        persistState(next, frameStyle, false);
+        showToast('⧉ Card duplicated');
+      };
+
+      // Delete Position
+      const handleDeleteNode = (nodeId) => {
+        const next = nodes.filter((n) => n.id !== nodeId);
+        setNodes(next);
+        if (selectedNodeId === nodeId) setSelectedNodeId(null);
+        setConfirmDeleteNode(null);
+        persistState(next, frameStyle, false);
+        showToast('🗑️ Position deleted');
+      };
+
+      // Reset to Default Official Roster
+      const handleResetTemplate = () => {
+        setNodes(DEFAULT_NODES);
+        setFrameStyle('circle-blue');
+        setCustomLogo(null);
+        setSelectedNodeId(null);
+        setConfirmResetModal(false);
+        persistState(DEFAULT_NODES, 'circle-blue', true, null);
+        showToast('↺ Restored official default UMAC roster & logo');
+      };
+
+      // Photo Upload & Crop Handlers
+      const handleSelectPhotoFile = useCallback((nodeId, file) => {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('⚠️ Please select a valid image file.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target && ev.target.result;
+          if (typeof dataUrl === 'string') {
+            setCropModalState({
+              isOpen: true,
+              nodeId,
+              imageSrc: dataUrl
+            });
+          }
+        };
+        reader.readAsDataURL(file);
+      }, [showToast]);
+
+      const handleOpenCropExisting = useCallback((nodeId) => {
+        const target = nodes.find((n) => n.id === nodeId);
+        if (target && target.photo) {
+          setCropModalState({
+            isOpen: true,
+            nodeId,
+            imageSrc: target.photo
+          });
+        }
+      }, [nodes]);
+
+      const handleQuickUpdatePhoto = useCallback(() => {
+        const targetId = selectedNodeId || 'node-president';
+        if (topUpdatePhotoInputRef.current) {
+          topUpdatePhotoInputRef.current.dataset.targetNodeId = targetId;
+          topUpdatePhotoInputRef.current.click();
+        }
+      }, [selectedNodeId]);
+
+      const handleUploadLogoFile = useCallback((file) => {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('⚠️ Please select a valid logo image file.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target && ev.target.result;
+          if (typeof dataUrl === 'string') {
+            setCustomLogo(dataUrl);
+            persistState(nodes, frameStyle, true, dataUrl);
+            showToast('✓ Custom logo updated & saved!');
+          }
+        };
+        reader.readAsDataURL(file);
+      }, [nodes, frameStyle, persistState, showToast]);
+
+      // Filtered & Sorted Nodes
+      const filteredNodes = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        return [...nodes]
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .filter((n) => {
+            if (!q) return true;
+            return (
+              (n.name && n.name.toLowerCase().includes(q)) ||
+              (n.title && n.title.toLowerCase().includes(q)) ||
+              (n.coverage && n.coverage.toLowerCase().includes(q)) ||
+              (n.zone && n.zone.toLowerCase().includes(q))
+            );
+          });
+      }, [nodes, searchQuery]);
+
+      // Organize Nodes Into Overview Board Buckets (Main cards only; sub-positions render strictly under their parent card)
+      const overviewBuckets = useMemo(() => {
+        const president = filteredNodes.find((n) => n.id === 'node-president') || null;
+        const headFinance = filteredNodes.find((n) => n.id === 'node-head-finance') || null;
+        const extraLeadership = filteredNodes.filter(
+          (n) =>
+            !n.isSubPosition &&
+            (n.zone === 'leadership' || n.department === 'leadership') &&
+            n.id !== 'node-president' &&
+            n.id !== 'node-head-finance'
+        );
+
+        const hqStaff = filteredNodes.filter(
+          (n) => !n.isSubPosition && (n.zone || n.department) === 'hq'
+        );
+
+        const r1All = filteredNodes.filter(
+          (n) => !n.isSubPosition && (n.zone || n.department) === 'region1'
+        );
+        const r1Lead = r1All.find((n) => n.id === 'node-rfm-1') || null;
+        const r1Provinces = r1All.filter((n) => !r1Lead || n.id !== r1Lead.id);
+
+        const r2All = filteredNodes.filter(
+          (n) => !n.isSubPosition && (n.zone || n.department) === 'region2'
+        );
+        const r2Lead = r2All.find((n) => n.id === 'node-rfm-2') || null;
+        const r2Provinces = r2All.filter((n) => !r2Lead || n.id !== r2Lead.id);
+
+        return {
+          president,
+          headFinance,
+          extraLeadership,
+          hqStaff,
+          r1Lead,
+          r1Provinces,
+          r2Lead,
+          r2Provinces
+        };
+      }, [filteredNodes]);
+
+      // Summary Statistics (Total Positions, Appointed, Recruiting & MAC Counts)
+      const stats = useMemo(() => {
+        const total = nodes.length;
+        const recruiting = nodes.filter((n) => !!n.isRecruiting).length;
+        const appointed = Math.max(0, total - recruiting);
+        const r1Mac = nodes
+          .filter((n) => (n.zone || n.department) === 'region1')
+          .reduce((sum, n) => sum + (Number(n.macCount) || 0), 0);
+        const r2Mac = nodes
+          .filter((n) => (n.zone || n.department) === 'region2')
+          .reduce((sum, n) => sum + (Number(n.macCount) || 0), 0);
+        const extraMac = nodes
+          .filter((n) => {
+            const z = n.zone || n.department;
+            return z !== 'region1' && z !== 'region2';
+          })
+          .reduce((sum, n) => sum + (Number(n.macCount) || 0), 0);
+        const totalMac = r1Mac + r2Mac + extraMac;
+
+        return {
+          total,
+          appointed,
+          recruiting,
+          r1Mac,
+          r2Mac,
+          totalMac
+        };
+      }, [nodes]);
+
+      // Helper: Render Ultra-High-Resolution Canvas with Centered Middle Boxes & Fallback Renderer
+      const buildFallbackCanvas = async (scale = 2) => {
+        const logoSrc = customLogo || originalLogoPngUrl || '';
+        let logoImg = null;
+        if (logoSrc) {
+          logoImg = await new Promise((resolve) => {
+            const im = new Image();
+            im.onload = () => resolve(im);
+            im.onerror = () => resolve(null);
+            im.src = logoSrc;
+          });
+        }
+
+        const width = 1440;
+        const height = 1360;
+        const c = document.createElement('canvas');
+        c.width = width * scale;
+        c.height = height * scale;
+        const ctx = c.getContext('2d');
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(0, 0, width, height);
+
+        // Banner
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(24, 20, width - 48, 108, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        if (logoImg) {
+          ctx.drawImage(logoImg, 44, 34, 80, 80);
+        }
+        ctx.fillStyle = '#1e4e79';
+        ctx.font = 'bold 14px "Noto Sans Khmer", Inter, sans-serif';
+        ctx.fillText('សហភាពសហគមន៍កសិកម្មកម្ពុជា', 142, 54);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 22px Inter, sans-serif';
+        ctx.fillText('UNION OF KAMPUCHEA MODERN AGRICULTURAL COMMUNITY', 142, 82);
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 13px Inter, sans-serif';
+        ctx.fillText(`Department & Finance Organizational Structure • Total Coverage: ${stats.totalMac} MAC (${stats.total} Positions)`, 142, 106);
+
+        const drawBoxCard = (node, x, y, w, h) => {
+          if (!node) return;
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, 14);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = node.headerColor || '#1e4e79';
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, 34, [14, 14, 0, 0]);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(node.title || '', x + w / 2, y + 17);
+
+          const midBoxX = x + 10;
+          const midBoxY = y + 44;
+          const midBoxW = w - 20;
+          const midBoxH = h - 54;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(midBoxX, midBoxY, midBoxW, midBoxH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          const centerY = midBoxY + midBoxH / 2;
+          ctx.fillStyle = node.isRecruiting ? '#be123c' : '#0f172a';
+          ctx.font = '800 13px Inter, sans-serif';
+          ctx.fillText(node.name || '', x + w / 2, centerY - (node.coverage ? 12 : 0));
+
+          if (node.coverage) {
+            ctx.fillStyle = '#475569';
+            ctx.font = '600 10.5px Inter, sans-serif';
+            ctx.fillText(node.coverage.slice(0, 56), x + w / 2, centerY + 6);
+          }
+
+          if (node.macCount > 0) {
+            ctx.fillStyle = '#92400e';
+            ctx.font = '800 10px Inter, sans-serif';
+            ctx.fillText(`(${node.macCount} MAC)`, x + w / 2, centerY + 23);
+          }
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+        };
+
+        drawBoxCard(overviewBuckets.president, 540, 148, 360, 130);
+        drawBoxCard(overviewBuckets.headFinance, 540, 304, 360, 130);
+
+        const col1X = 24;
+        const col1W = 310;
+        const col2X = 350;
+        const col2W = 532;
+        const col3X = 898;
+        const col3W = 518;
+        const zoneTop = 456;
+
+        drawBoxCard(overviewBuckets.r1Lead, col2X + 12, zoneTop + 44, col2W - 24, 125);
+        drawBoxCard(overviewBuckets.r2Lead, col3X + 12, zoneTop + 44, col3W - 24, 125);
+
+        overviewBuckets.hqStaff.forEach((n, i) => {
+          drawBoxCard(n, col1X + 12, zoneTop + 44 + i * 158, col1W - 24, 146);
+        });
+
+        overviewBuckets.r1Provinces.forEach((n, i) => {
+          const r = Math.floor(i / 2);
+          const cIdx = i % 2;
+          const cardW = (col2W - 36) / 2;
+          drawBoxCard(n, col2X + 12 + cIdx * (cardW + 12), zoneTop + 206 + r * 158, cardW, 146);
+        });
+
+        overviewBuckets.r2Provinces.forEach((n, i) => {
+          const r = Math.floor(i / 2);
+          const cIdx = i % 2;
+          const cardW = (col3W - 36) / 2;
+          drawBoxCard(n, col3X + 12 + cIdx * (cardW + 12), zoneTop + 206 + r * 158, cardW, 146);
+        });
+
+        return c;
+      };
+
+      const renderHighResExportCanvas = async (scale = 3) => {
+        const el = exportAreaRef.current;
+        if (el && window.html2canvas) {
+          try {
+            const fullWidth = Math.max(el.scrollWidth, 1280);
+            const fullHeight = el.scrollHeight;
+
+            return await window.html2canvas(el, {
+              scale,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: '#f1f5f9',
+              width: fullWidth,
+              height: fullHeight,
+              windowWidth: fullWidth + 40,
+              windowHeight: fullHeight + 40,
+              scrollX: 0,
+              scrollY: 0,
+              onclone: (clonedDoc) => {
+                clonedDoc.querySelectorAll('.no-export, .no-print').forEach((n) => {
+                  n.style.display = 'none';
+                });
+                clonedDoc.querySelectorAll('.middle-desc-box').forEach((box) => {
+                  box.style.display = 'table';
+                  box.style.width = '100%';
+                });
+                clonedDoc.querySelectorAll('.middle-desc-inner').forEach((cell) => {
+                  cell.style.display = 'table-cell';
+                  cell.style.verticalAlign = 'middle';
+                  cell.style.textAlign = 'center';
+                  cell.style.paddingTop = '6px';
+                  cell.style.paddingBottom = '10px';
+                });
+                clonedDoc.querySelectorAll('.export-pill').forEach((pill) => {
+                  pill.style.display = 'inline-flex';
+                  pill.style.alignItems = 'center';
+                  pill.style.justifyContent = 'center';
+                  pill.style.lineHeight = '1';
+                  pill.style.paddingTop = '5px';
+                  pill.style.paddingBottom = '7px';
+                });
+              }
+            });
+          } catch (e) {
+            console.warn('html2canvas fallback triggered:', e);
+          }
+        }
+        return await buildFallbackCanvas(Math.min(scale, 2.5));
+      };
+
+      // Export 4K Ultra-HD PNG
+      const handleExportPng = async () => {
+        try {
+          setIsExporting(true);
+          const canvas = await renderHighResExportCanvas(3);
+          if (!canvas) return;
+          const url = canvas.toDataURL('image/png', 1.0);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'UMAC_Overview_Dashboard_4K.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('✓ Exported 4K High-Resolution PNG!');
+        } catch (err) {
+          console.error(err);
+          showToast('⚠️ PNG export encountered an issue.');
+        } finally {
+          setIsExporting(false);
+        }
+      };
+
+      // Export High-Resolution PDF (with jsPDF or Printable PDF Fallback)
+      const handleExportPdf = async () => {
+        try {
+          setIsExporting(true);
+          const canvas = await renderHighResExportCanvas(3);
+          if (!canvas) return;
+          const imgData = canvas.toDataURL('image/jpeg', 0.96);
+
+          if (window.jspdf && window.jspdf.jsPDF) {
+            const { jsPDF } = window.jspdf;
+            const imgW = canvas.width;
+            const imgH = canvas.height;
+            const orientation = imgW >= imgH ? 'l' : 'p';
+
+            const pdf = new jsPDF({
+              orientation,
+              unit: 'pt',
+              format: [imgW * 0.5, imgH * 0.5]
+            });
+            pdf.addImage(imgData, 'JPEG', 0, 0, imgW * 0.5, imgH * 0.5, undefined, 'FAST');
+            pdf.save('UMAC_Overview_Dashboard.pdf');
+            showToast('✓ Exported High-Resolution PDF!');
+          } else {
+            const printWin = window.open('', '_blank');
+            if (printWin) {
+              printWin.document.write(
+                `<html><head><title>UMAC Overview Dashboard PDF</title></head><body style="margin:0;text-align:center;"><img src="${imgData}" style="max-width:100%;height:auto;" onload="window.print();" /></body></html>`
+              );
+              printWin.document.close();
+              showToast('✓ Opened PDF Print View!');
+            }
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('⚠️ PDF export encountered an issue.');
+        } finally {
+          setIsExporting(false);
+        }
+      };
+
+      // Export Formatted Microsoft Word (.doc) with Logo & Portraits
+      const handleExportWord = () => {
+        try {
+          const logoSrc = customLogo || originalLogoPngUrl || '';
+          const renderWordCard = (n) => {
+            if (!n) return '';
+            const photoHtml = n.photo
+              ? `<img src="${n.photo}" width="64" height="64" style="border-radius:50%;border:2px solid #1e4e79;object-fit:cover;" />`
+              : `<div style="width:60px;height:60px;border-radius:50%;border:2px solid #1e4e79;background:#f1f5f9;line-height:60px;text-align:center;font-weight:bold;color:#1e4e79;margin:0 auto;">${escapeHtml(
+                  getInitials(n.name, n.isRecruiting) || 'UMAC'
+                )}</div>`;
+            return `
+              <table width="100%" cellpadding="6" cellspacing="0" style="border:1.5px solid #cbd5e1;border-collapse:collapse;margin-bottom:8px;background:#ffffff;">
+                <tr>
+                  <td align="center" valign="middle" style="background:${escapeHtml(n.headerColor || '#1e4e79')};color:#ffffff;font-weight:bold;font-size:11pt;padding:6px;">
+                    ${escapeHtml(n.title)}
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" valign="middle" style="padding:10px;text-align:center;">
+                    ${photoHtml}
+                    <div style="margin-top:6px;padding:8px;background:#f8fafc;border:1px solid #e2e8f0;text-align:center;">
+                      <div style="font-weight:bold;font-size:10.5pt;color:${n.isRecruiting ? '#be123c' : '#0f172a'};">${escapeHtml(n.name)}</div>
+                      <div style="font-size:9pt;color:#475569;margin-top:3px;">${escapeHtml(n.coverage || '')}</div>
+                      ${
+                        n.macCount > 0
+                          ? `<div style="margin-top:4px;font-weight:bold;font-size:9pt;color:#92400e;">(${n.macCount} MAC)</div>`
+                          : ''
+                      }
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            `;
+          };
+
+          const htmlContent = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+            <head><meta charset="utf-8" /><title>UMAC Overview Dashboard</title></head>
+            <body style="font-family:Arial,sans-serif;color:#0f172a;">
+              <table width="100%" cellpadding="8" cellspacing="0" style="border:1.5px solid #cbd5e1;margin-bottom:14px;">
+                <tr>
+                  <td width="90" align="center" valign="middle">
+                    ${logoSrc ? `<img src="${logoSrc}" width="78" height="78" style="border-radius:50%;object-fit:cover;" />` : ''}
+                  </td>
+                  <td valign="middle">
+                    <div style="font-size:11pt;font-weight:bold;color:#1e4e79;">សហភាពសហគមន៍កសិកម្មកម្ពុជា</div>
+                    <div style="font-size:14pt;font-weight:bold;color:#0f172a;">UNION OF KAMPUCHEA MODERN AGRICULTURAL COMMUNITY</div>
+                    <div style="font-size:10pt;color:#475569;">Department &amp; Finance Organizational Structure • Total Coverage: <b>${stats.totalMac} MAC</b></div>
+                  </td>
+                </tr>
+              </table>
+
+              <table width="60%" align="center" cellpadding="4" cellspacing="0">
+                <tr><td>${renderWordCard(overviewBuckets.president)}</td></tr>
+                <tr><td align="center" style="font-weight:bold;color:#1e4e79;">↓ Under UMAC National Leadership</td></tr>
+                <tr><td>${renderWordCard(overviewBuckets.headFinance)}</td></tr>
+              </table>
+
+              <br/>
+              <table width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse;">
+                <tr valign="top">
+                  <td width="32%" style="border:1.5px solid #5eead4;background:#f0fdfa;">
+                    <h4 style="text-align:center;color:#0f766e;margin:4px 0 8px 0;">ZONE A • HQ &amp; Operations</h4>
+                    ${overviewBuckets.hqStaff.map(renderWordCard).join('')}
+                  </td>
+                  <td width="34%" style="border:1.5px solid #93c5fd;background:#eff6ff;">
+                    <h4 style="text-align:center;color:#1e4e79;margin:4px 0 8px 0;">ZONE B • Region 1 (${stats.r1Mac} MAC)</h4>
+                    ${renderWordCard(overviewBuckets.r1Lead)}
+                    ${overviewBuckets.r1Provinces.map(renderWordCard).join('')}
+                  </td>
+                  <td width="34%" style="border:1.5px solid #d8b4fe;background:#faf5ff;">
+                    <h4 style="text-align:center;color:#6d28d9;margin:4px 0 8px 0;">ZONE C • Region 2 (${stats.r2Mac} MAC)</h4>
+                    ${renderWordCard(overviewBuckets.r2Lead)}
+                    ${overviewBuckets.r2Provinces.map(renderWordCard).join('')}
+                  </td>
+                </tr>
+              </table>
+            </body>
+            </html>
+          `;
+
+          const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'UMAC_Overview_Dashboard.doc';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('✓ Exported Microsoft Word (.doc) with Logo & Portraits!');
+        } catch (err) {
+          console.error(err);
+          showToast('⚠️ Word export encountered an issue.');
+        }
+      };
+
+      // Export Layered Adobe Photoshop PSD File
+      const handleExportPsd = async () => {
+        try {
+          setIsExporting(true);
+          const el = exportAreaRef.current;
+          if (!el || !window.html2canvas) return;
+
+          const compositeCanvas = await renderHighResExportCanvas(2);
+          if (!compositeCanvas) return;
+
+          const baseRect = el.getBoundingClientRect();
+          const scaleX = compositeCanvas.width / Math.max(el.scrollWidth, 1280);
+          const scaleY = compositeCanvas.height / el.scrollHeight;
+
+          const layerNodes = Array.from(el.querySelectorAll('[data-psd-layer]'));
+          const layers = [{ name: 'Full Composite Overview', canvas: compositeCanvas, x: 0, y: 0 }];
+
+          for (const section of layerNodes) {
+            const label = section.getAttribute('data-psd-layer') || 'Section Layer';
+            const r = section.getBoundingClientRect();
+            const sx = Math.max(0, Math.round((r.left - baseRect.left) * scaleX));
+            const sy = Math.max(0, Math.round((r.top - baseRect.top) * scaleY));
+            const sw = Math.min(compositeCanvas.width - sx, Math.max(10, Math.round(r.width * scaleX)));
+            const sh = Math.min(compositeCanvas.height - sy, Math.max(10, Math.round(r.height * scaleY)));
+
+            const subCanvas = document.createElement('canvas');
+            subCanvas.width = sw;
+            subCanvas.height = sh;
+            const subCtx = subCanvas.getContext('2d');
+            subCtx.drawImage(compositeCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+            layers.push({ name: label, canvas: subCanvas, x: sx, y: sy });
+          }
+
+          const psdBlob = buildLayeredPsdBlob(compositeCanvas.width, compositeCanvas.height, layers);
+          const url = URL.createObjectURL(psdBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'UMAC_Overview_Dashboard_Layered.psd';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          showToast('✓ Exported Layered Adobe Photoshop (.psd)!');
+        } catch (err) {
+          console.error(err);
+          showToast('⚠️ PSD export encountered an issue.');
+        } finally {
+          setIsExporting(false);
+        }
+      };
+
+      // Export 300 DPI Uncompressed RGB TIFF File
+      const handleExportTiff = async () => {
+        try {
+          setIsExporting(true);
+          const canvas = await renderHighResExportCanvas(2.5);
+          if (!canvas) return;
+          downloadHighResTiff(canvas, 'UMAC_Overview_Dashboard_300DPI.tiff');
+          showToast('✓ Exported 300 DPI High-Res TIFF!');
+        } catch (err) {
+          console.error(err);
+          showToast('⚠️ TIFF export encountered an issue.');
+        } finally {
+          setIsExporting(false);
+        }
+      };
+
+      // Export JSON Backup
+      const handleExportJson = () => {
+        const payload = JSON.stringify({ nodes, frameStyle, customLogo, exportedAt: new Date().toISOString() }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'UMAC_Structure_Backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('✓ Exported JSON Backup!');
+      };
+
+      // Import JSON or Standalone HTML Backup
+      const handleImportFile = (file) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const text = String(ev.target.result || '');
+            let parsed = null;
+            if (file.name.toLowerCase().endsWith('.html')) {
+              const marker = '/*UMAC_DATA_START*/';
+              const endMarker = '/*UMAC_DATA_END*/';
+              const sIdx = text.indexOf(marker);
+              const eIdx = text.indexOf(endMarker);
+              if (sIdx !== -1 && eIdx !== -1) {
+                parsed = JSON.parse(text.slice(sIdx + marker.length, eIdx));
+              }
+            } else {
+              parsed = JSON.parse(text);
+            }
+
+            if (parsed && Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
+              setNodes(parsed.nodes);
+              if (parsed.frameStyle) setFrameStyle(parsed.frameStyle);
+              if (parsed.customLogo !== undefined) setCustomLogo(parsed.customLogo);
+              persistState(parsed.nodes, parsed.frameStyle || frameStyle, true, parsed.customLogo !== undefined ? parsed.customLogo : customLogo);
+            } else {
+              showToast('⚠️ No valid UMAC data found in that file.');
+            }
+          } catch (err) {
+            showToast('⚠️ Invalid backup file format.');
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      // Download Live Standalone HTML App (Clean Head + Clean Body Without Any Compiled Script Leak)
+      const handleDownloadStandaloneApp = () => {
+        try {
+          const safeJson = JSON.stringify({ nodes, frameStyle, customLogo })
+            .replace(/</g, '\\u003c')
+            .replace(/>/g, '\\u003e')
+            .replace(/&/g, '\\u0026');
+
+          const babelTag = document.querySelector('script[type="text/babel"]');
+          const babelCode = babelTag ? babelTag.textContent : '';
+          const fbTag = document.querySelector('script[type="module"]');
+          const fbCode = fbTag ? fbTag.textContent : '';
+          const styleTag = document.querySelector('head style');
+          const styleCss = styleTag ? styleTag.textContent : '';
+
+          const cleanHtml = [
+            '<!DOCTYPE html>',
+            '<html lang="en">',
+            '<head>',
+            '  <meta charset="UTF-8" />',
+            '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+            '  <title>UMAC OVERVIEW DASHBOARD</title>',
+            '  <script src="https://cdn.tailwindcss.com"><' + '/script>',
+            '  <link rel="preconnect" href="https://fonts.googleapis.com" />',
+            '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />',
+            '  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Khmer:wght@500;600;700;800&display=swap" rel="stylesheet" />',
+            '  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"><' + '/script>',
+            '  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"><' + '/script>',
+            '  <script src="https://unpkg.com/@babel/standalone/babel.min.js"><' + '/script>',
+            '  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><' + '/script>',
+            '  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><' + '/script>',
+            '  <style>' + styleCss + '</style>',
+            '  <script>window.__UMAC_PRELOADED_STATE__ = /*UMAC_DATA_START*/' + safeJson + '/*UMAC_DATA_END*/;<' + '/script>',
+            '</head>',
+            '<body>',
+            '  <div id="root"></div>',
+            '  <script type="module">' + fbCode + '<' + '/script>',
+            '  <script type="text/babel">' + babelCode + '<' + '/script>',
+            '</body>',
+            '</html>'
+          ].join('\n');
+
+          const blob = new Blob([cleanHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'UMAC_Live_System_App.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('✓ Downloaded clean UMAC_Live_System_App.html!');
+        } catch (err) {
+          console.error(err);
+          showToast('⚠️ Could not generate standalone HTML file.');
+        }
+      };
+
+      const isStandardAllView = filterZone === 'all';
+      const showHq = filterZone === 'all' || filterZone === 'hq';
+      const showR1 = filterZone === 'all' || filterZone === 'region1';
+      const showR2 = filterZone === 'all' || filterZone === 'region2';
+
+      return (
+        <div className="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+          {!isMaxOverview && (
+            <header className="sticky top-0 z-30 bg-[#133453] text-white shadow-lg border-b border-blue-900/60 no-print">
+              <div className="max-w-[1680px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+                {/* Brand Title with Official Logo */}
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-full bg-white p-0.5 shadow-md flex items-center justify-center shrink-0 overflow-hidden">
+                    {customLogo ? (
+                      <img src={customLogo} alt="Uploaded Logo" className="w-full h-full object-cover rounded-full" />
+                    ) : (
+                      <UmacLogo size={40} />
+                    )}
+                  </div>
+                  <div>
+                    <h1 className="text-sm sm:text-base font-extrabold tracking-tight leading-tight">
+                      UMAC OVERVIEW DASHBOARD
+                    </h1>
+                    <p className="text-[11px] text-blue-200 leading-tight">
+                      Union of Kampuchea Modern Agricultural Community • Multi-User Live Sync &amp; High-Res Photo Builder
+                    </p>
+                  </div>
+                </div>
+
+                {/* Primary Action Buttons */}
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setIsShareModalOpen(true)}
+                    className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold shadow flex items-center gap-1"
+                  >
+                    🔗 Share URL &amp; Users
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => persistState(nodes, frameStyle, true)}
+                    className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow flex items-center gap-1"
+                  >
+                    💾 Save Changes
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleRefreshData}
+                    className="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold shadow flex items-center gap-1"
+                  >
+                    🔄 Refresh
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleAddPosition('region1', 'node-rfm-1')}
+                    className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold shadow flex items-center gap-1"
+                  >
+                    + New Position
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsMaxOverview(true)}
+                    className="px-3 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white font-extrabold shadow flex items-center gap-1"
+                  >
+                    ⛶ Max Overview
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleExportJson}
+                    className="px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold"
+                  >
+                    Export
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => importInputRef.current && importInputRef.current.click()}
+                    className="px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold"
+                  >
+                    Import
+                  </button>
+                  <input
+                    ref={importInputRef}
+                    type="file"
+                    accept=".json,.html"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files[0]) {
+                        handleImportFile(e.target.files[0]);
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+
+                  <button
+                    type="button"
+                    disabled={isExporting}
+                    onClick={handleExportPng}
+                    className="px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-white font-extrabold"
+                  >
+                    PNG 4K
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isExporting}
+                    onClick={handleExportPdf}
+                    className="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white font-extrabold"
+                  >
+                    PDF
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleExportWord}
+                    className="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold"
+                  >
+                    Word
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isExporting}
+                    onClick={handleExportPsd}
+                    className="px-2.5 py-1.5 rounded-xl bg-violet-700 hover:bg-violet-600 disabled:opacity-60 text-white font-extrabold"
+                  >
+                    PSD
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isExporting}
+                    onClick={handleExportTiff}
+                    className="px-2.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-60 text-white font-extrabold"
+                  >
+                    TIFF
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    title="Print Dashboard"
+                    className="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold"
+                  >
+                    🖨️
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleQuickUpdatePhoto}
+                    className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold shadow flex items-center gap-1"
+                  >
+                    🖼️ Update Photo
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => uploadLogoInputRef.current && uploadLogoInputRef.current.click()}
+                    className="px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold shadow flex items-center gap-1"
+                  >
+                    🏷️ Upload Logo
+                  </button>
+                  <input
+                    ref={uploadLogoInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files[0]) {
+                        handleUploadLogoFile(e.target.files[0]);
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setIsPhotosModalOpen(true)}
+                    className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold shadow flex items-center gap-1"
+                  >
+                    📸 Photos &amp; Data
+                  </button>
+                  <input
+                    ref={topUpdatePhotoInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const targetId = e.target.dataset.targetNodeId || selectedNodeId || 'node-president';
+                      if (e.target.files && e.target.files[0]) {
+                        handleSelectPhotoFile(targetId, e.target.files[0]);
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setConfirmResetModal(true)}
+                    className="px-2.5 py-1.5 rounded-xl bg-rose-900/90 hover:bg-rose-800 text-rose-100 font-bold"
+                  >
+                    🗑️ Reset
+                  </button>
+                </div>
+              </div>
+            </header>
+          )}
+
+          {/* Exit Max Overview Floating Pill */}
+          {isMaxOverview && (
+            <div className="fixed top-3 right-3 z-40 flex items-center gap-2 no-print">
+              <button
+                type="button"
+                onClick={handleExportPdf}
+                className="px-3.5 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow-lg"
+              >
+                Export PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsMaxOverview(false)}
+                className="px-4 py-2 rounded-full bg-[#133453] hover:bg-slate-800 text-white text-xs font-extrabold shadow-lg"
+              >
+                ✕ Exit Max Overview
+              </button>
+            </div>
+          )}
+
+          {/* KPI STATS & MULTI-USER STATUS STRIP */}
+          {!isMaxOverview && (
+            <div className="max-w-[1680px] w-full mx-auto px-3 sm:px-5 pt-3 space-y-2.5 no-print">
+              {/* 4 KPI Cards */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <div className="bg-white rounded-2xl px-4 py-2.5 border border-slate-200 shadow-sm flex items-center justify-between">
+                  <div>
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Total Positions</p>
+                    <p className="text-xl font-black text-slate-900">{stats.total}</p>
+                  </div>
+                  <span className="w-9 h-9 rounded-xl bg-blue-50 text-[#1e4e79] flex items-center justify-center text-base">👥</span>
+                </div>
+
+                <div className="bg-white rounded-2xl px-4 py-2.5 border border-slate-200 shadow-sm flex items-center justify-between">
+                  <div>
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Appointed Staff</p>
+                    <p className="text-xl font-black text-emerald-700">{stats.appointed}</p>
+                  </div>
+                  <span className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-base">✅</span>
+                </div>
+
+                <div className="bg-white rounded-2xl px-4 py-2.5 border border-slate-200 shadow-sm flex items-center justify-between">
+                  <div>
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Recruiting / Vacant</p>
+                    <p className="text-xl font-black text-rose-700">{stats.recruiting}</p>
+                  </div>
+                  <span className="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-base">📢</span>
+                </div>
+
+                <div className="bg-white rounded-2xl px-4 py-2.5 border border-slate-200 shadow-sm flex items-center justify-between">
+                  <div>
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Total MAC Coverage</p>
+                    <p className="text-xl font-black text-amber-700">{stats.totalMac} MAC</p>
+                  </div>
+                  <span className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-base">🏛️</span>
+                </div>
+              </div>
+
+              {/* View Mode, Card Size, Photo Frame, Filter & Search Bar */}
+              <div className="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('cards')}
+                    className={`px-3 py-1.5 rounded-xl font-bold transition ${
+                      viewMode === 'cards' ? 'bg-[#1e4e79] text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    ⊞ Large Overview Board
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('tree')}
+                    className={`px-3 py-1.5 rounded-xl font-bold transition ${
+                      viewMode === 'tree' ? 'bg-[#1e4e79] text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    🌿 Organogram Tree
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('table')}
+                    className={`px-3 py-1.5 rounded-xl font-bold transition ${
+                      viewMode === 'table' ? 'bg-[#1e4e79] text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    ☰ Staff Table
+                  </button>
+                </div>
+
+                {/* Card Size & Frame Controls */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                    <span className="text-[10px] font-bold text-slate-500 px-1.5">Size:</span>
+                    {['compact', 'standard', 'large'].map((sz) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => setCardSize(sz)}
+                        className={`px-2 py-1 rounded-lg font-bold capitalize ${
+                          cardSize === sz ? 'bg-white text-[#1e4e79] shadow-sm' : 'text-slate-600'
+                        }`}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-extrabold text-slate-500 uppercase">Frame:</span>
+                    <select
+                      value={frameStyle}
+                      onChange={(e) => {
+                        setFrameStyle(e.target.value);
+                        persistState(nodes, e.target.value, false);
+                      }}
+                      className="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
+                    >
+                      {FRAME_STYLES.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <select
+                    value={filterZone}
+                    onChange={(e) => setFilterZone(e.target.value)}
+                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
+                  >
+                    <option value="all">All 3 Zones (HQ + Regions 1 &amp; 2)</option>
+                    <option value="hq">Zone A • HQ &amp; Operations</option>
+                    <option value="region1">Zone B • Region 1 (35 MAC)</option>
+                    <option value="region2">Zone C • Region 2 (39 MAC)</option>
+                  </select>
+
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search staff, title, province..."
+                    className="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#1e4e79] w-48"
+                  />
+                </div>
+              </div>
+
+              {/* Multi-User Live Sync & Share Strip */}
+              <div className="bg-emerald-50/90 border border-emerald-200 rounded-2xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-emerald-950">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
+                  <span className="font-extrabold">Multi-User Live Database:</span>
+                  <span>
+                    {fbStatus.ready
+                      ? `Connected (User ID: ${fbStatus.userId})`
+                      : 'Local Auto-Save Active'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MAIN WORKSPACE CONTAINER */}
+          <div className="max-w-[1680px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col xl:flex-row items-start gap-4 flex-grow">
+            {/* LEFT / MAIN CANVAS */}
+            <main ref={exportAreaRef} className="flex-grow w-full min-w-0">
+              {/* OFFICIAL UMAC ORGANIZATIONAL BANNER WITH LOGO */}
+              <div
+                data-psd-layer="UMAC Official Header"
+                className="bg-white rounded-3xl px-5 py-4 mb-4 border-2 border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4"
+              >
+                <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+                  <div className="w-[84px] h-[84px] rounded-full overflow-hidden flex items-center justify-center shrink-0">
+                    {customLogo ? (
+                      <img src={customLogo} alt="Uploaded Logo" className="w-full h-full object-cover rounded-full" />
+                    ) : (
+                      <UmacLogo size={84} />
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-xs sm:text-sm font-bold text-[#1e4e79] tracking-wide">
+                      សហភាពសហគមន៍កសិកម្មកម្ពុជា
+                    </p>
+                    <h2 className="text-base sm:text-xl font-black text-slate-900 tracking-tight leading-snug mt-0.5">
+                      UNION OF KAMPUCHEA MODERN AGRICULTURAL COMMUNITY
+                    </h2>
+                    <p className="text-xs sm:text-sm font-semibold text-slate-600 mt-0.5">
+                      Department &amp; Finance Organizational Structure • Total Coverage:{' '}
+                      <span className="font-extrabold text-amber-700">{stats.totalMac} MAC</span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => uploadLogoInputRef.current && uploadLogoInputRef.current.click()}
+                    className="no-print no-export inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold leading-none shadow-sm"
+                  >
+                    🏷️ Upload Logo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleQuickUpdatePhoto}
+                    className="no-print no-export inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold leading-none shadow-sm"
+                  >
+                    🖼️ Update Photo
+                  </button>
+                  <span className="export-pill inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#1e4e79] text-xs font-extrabold leading-none">
+                    {stats.total} Positions
+                  </span>
+                  <span className="export-pill inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-extrabold leading-none">
+                    {stats.totalMac} MAC
+                  </span>
+                </div>
+              </div>
+
+              {/* VIEW 1: LARGE ALIGNED 3-ZONE OVERVIEW BOARD */}
+              {viewMode === 'cards' && (
+                <div className="space-y-4">
+                  {/* TIER 1 & 2: UMAC'S PRESIDENT -> HEAD OF FINANCE */}
+                  <section
+                    data-psd-layer="Tier 1 and 2 Leadership"
+                    className="bg-white rounded-3xl p-4 sm:p-5 border-2 border-slate-200/90 shadow-sm"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="export-pill inline-flex items-center justify-center px-3 py-1 rounded-full bg-amber-600 text-white text-[11px] font-extrabold leading-none">
+                          TIER 1 &amp; 2 • NATIONAL LEADERSHIP &amp; HEAD OF FINANCE
+                        </span>
+                        <span className="text-xs font-semibold text-slate-500">
+                          UMAC's President → HEAD OF FINANCE → 3 Independent Zones
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleAddPosition('leadership', 'node-head-finance')}
+                        className="no-print no-export px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
+                      >
+                        + Add Executive Role
+                      </button>
+                    </div>
+
+                    <div className="flex flex-col items-center">
+                      {/* Tier 1: UMAC's President */}
+                      {overviewBuckets.president && (
+                        <div className="w-full max-w-[440px]">
+                          <CardWithSubs
+                            node={overviewBuckets.president}
+                            allNodes={nodes}
+                            frameStyle={frameStyle}
+                            cardSize={cardSize}
+                            heightClass="min-h-[245px]"
+                            isSelectedId={selectedNodeId}
+                            onEdit={(n) => setSelectedNodeId(n.id)}
+                            onAddSub={handleAddSubPosition}
+                            onMove={handleMoveNode}
+                            onQuickPhoto={handleSelectPhotoFile}
+                            onCropExisting={handleOpenCropExisting}
+                            draggedNodeId={draggedNodeId}
+                            dragOverNodeId={dragOverNodeId}
+                            onDragStart={setDraggedNodeId}
+                            onDragOver={setDragOverNodeId}
+                            onDrop={handleDropOnCard}
+                          />
+                        </div>
+                      )}
+
+                      {/* Vertical Connector */}
+                      <div className="flex flex-col items-center my-1.5">
+                        <div className="w-0.5 h-3 bg-slate-400" />
+                        <span className="export-pill inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#1b365d] text-white text-[11px] font-bold leading-none shadow-2xs">
+                          ↓ Reports to UMAC's President
+                        </span>
+                        <div className="w-0.5 h-3 bg-slate-400" />
+                      </div>
+
+                      {/* Tier 2: HEAD OF FINANCE */}
+                      {overviewBuckets.headFinance && (
+                        <div className="w-full max-w-[440px]">
+                          <CardWithSubs
+                            node={overviewBuckets.headFinance}
+                            allNodes={nodes}
+                            frameStyle={frameStyle}
+                            cardSize={cardSize}
+                            heightClass="min-h-[245px]"
+                            isSelectedId={selectedNodeId}
+                            onEdit={(n) => setSelectedNodeId(n.id)}
+                            onAddSub={handleAddSubPosition}
+                            onMove={handleMoveNode}
+                            onQuickPhoto={handleSelectPhotoFile}
+                            onCropExisting={handleOpenCropExisting}
+                            draggedNodeId={draggedNodeId}
+                            dragOverNodeId={dragOverNodeId}
+                            onDragStart={setDraggedNodeId}
+                            onDragOver={setDragOverNodeId}
+                            onDrop={handleDropOnCard}
+                          />
+                        </div>
+                      )}
+
+                      {/* Any Additional Leadership Roles */}
+                      {overviewBuckets.extraLeadership.length > 0 && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4 w-full max-w-4xl">
+                          {overviewBuckets.extraLeadership.map((n) => (
+                            <CardWithSubs
+                              key={n.id}
+                              node={n}
+                              allNodes={nodes}
+                              frameStyle={frameStyle}
+                              cardSize={cardSize}
+                              heightClass="min-h-[245px]"
+                              isSelectedId={selectedNodeId}
+                              onEdit={(item) => setSelectedNodeId(item.id)}
+                              onAddSub={handleAddSubPosition}
+                              onMove={handleMoveNode}
+                              onQuickPhoto={handleSelectPhotoFile}
+                              onCropExisting={handleOpenCropExisting}
+                              draggedNodeId={draggedNodeId}
+                              dragOverNodeId={dragOverNodeId}
+                              onDragStart={setDraggedNodeId}
+                              onDragOver={setDragOverNodeId}
+                              onDrop={handleDropOnCard}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+
+                  {/* 3-BRANCH VISUAL DIVIDER */}
+                  <div className="flex flex-col items-center">
+                    <span className="export-pill inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#1e293b] text-white text-[11px] font-bold shadow leading-none">
+                      ↓ HEAD OF FINANCE Branches Into 3 Separate Zones
+                    </span>
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 w-full mt-2.5">
+                      <div className="export-pill inline-flex items-center justify-center py-2 px-4 rounded-full bg-emerald-50/90 border border-emerald-300 text-emerald-900 text-[11px] font-bold leading-none">
+                        1. HQ &amp; Operations Zone (Direct Report)
+                      </div>
+                      <div className="export-pill inline-flex items-center justify-center py-2 px-4 rounded-full bg-indigo-50/90 border border-indigo-200 text-indigo-900 text-[11px] font-bold leading-none">
+                        2. Region 1 Zone ({stats.r1Mac} MAC)
+                      </div>
+                      <div className="export-pill inline-flex items-center justify-center py-2 px-4 rounded-full bg-purple-50/90 border border-purple-200 text-purple-900 text-[11px] font-bold leading-none">
+                        3. Region 2 Zone ({stats.r2Mac} MAC)
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* EVENLY ALIGNED 3-COLUMN ZONE GRID (អោយស្មើគ្នា) */}
+                  <div
+                    className={`grid grid-cols-1 ${
+                      isStandardAllView ? 'lg:grid-cols-[270px_1fr_1fr]' : 'lg:grid-cols-1'
+                    } gap-4 items-start`}
+                  >
+                    {/* ZONE A: HQ & OPERATIONS (DIRECT REPORT TO HEAD OF FINANCE) */}
+                    {showHq && (
+                      <section
+                        data-psd-layer="Zone A - HQ Operations"
+                        className="bg-white rounded-3xl p-3.5 border-2 border-emerald-300 shadow-sm flex flex-col"
+                      >
+                        {/* Aligned Zone Header Bar (42px height) */}
+                        <div className="h-[42px] flex items-center justify-between gap-2 pb-2 mb-3 border-b border-slate-100 shrink-0">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="export-pill inline-flex items-center justify-center px-2.5 py-1 rounded bg-teal-700 text-white text-[10px] font-extrabold leading-none shrink-0">
+                              ZONE A • HQ
+                            </span>
+                            <span className="text-xs font-extrabold text-slate-800 truncate">
+                              HQ &amp; Operations
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleAddPosition('hq', 'node-head-finance')}
+                            className="no-print no-export px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-[11px] font-bold shrink-0 shadow-2xs"
+                          >
+                            + Add Role
+                          </button>
+                        </div>
+
+                        {/* Top Lead Box Matched in Height (min-h-[245px]) to Regional Finance Managers */}
+                        <div className="min-h-[245px] rounded-xl border border-emerald-400 bg-white overflow-hidden flex flex-col justify-between text-center shrink-0">
+                          <div className="bg-teal-700 text-white py-1.5 px-2 text-xs font-bold">
+                            Independent HQ &amp; Operations Unit
+                          </div>
+
+                          <div className="p-3 flex flex-col items-center justify-center flex-grow">
+                            <div className="w-12 h-12 rounded-full border-2 border-teal-700 bg-white flex items-center justify-center font-extrabold text-teal-800 text-xs">
+                              HQ
+                            </div>
+
+                            <div className="middle-desc-box w-full table mt-2">
+                              <div className="middle-desc-inner table-cell align-middle text-center px-1.5 py-0.5">
+                                <p className="text-xs font-extrabold text-slate-900 leading-snug">
+                                  Reports Directly to HEAD OF FINANCE
+                                </p>
+                                <p className="text-[11px] font-medium text-slate-500 mt-0.5 leading-snug">
+                                  Separate from Regional Finance Managers
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="py-1.5 px-2 bg-emerald-50/70 border-t border-emerald-200">
+                            <span className="text-[10px] font-bold text-teal-900 underline">
+                              ↑ Direct Branch from HEAD OF FINANCE
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Connector Aligned with Regional Connectors */}
+                        <div className="flex flex-col items-center my-2 shrink-0">
+                          <div className="w-0.5 h-2.5 bg-emerald-300" />
+                          <span className="export-pill inline-flex items-center justify-center px-3 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-teal-900 text-[10px] font-bold leading-none">
+                            ↓ Direct Report to HEAD OF FINANCE
+                          </span>
+                          <div className="w-0.5 h-2.5 bg-emerald-300" />
+                        </div>
+
+                        {/* Stacked HQ Positions (Aligned Row-by-Row with Provincial Cards) */}
+                        <div className="space-y-3">
+                          {overviewBuckets.hqStaff.map((n) => (
+                            <CardWithSubs
+                              key={n.id}
+                              node={n}
+                              allNodes={nodes}
+                              frameStyle={frameStyle}
+                              cardSize={cardSize}
+                              heightClass="min-h-[245px]"
+                              isSelectedId={selectedNodeId}
+                              onEdit={(item) => setSelectedNodeId(item.id)}
+                              onAddSub={handleAddSubPosition}
+                              onMove={handleMoveNode}
+                              onQuickPhoto={handleSelectPhotoFile}
+                              onCropExisting={handleOpenCropExisting}
+                              draggedNodeId={draggedNodeId}
+                              dragOverNodeId={dragOverNodeId}
+                              onDragStart={setDraggedNodeId}
+                              onDragOver={setDragOverNodeId}
+                              onDrop={handleDropOnCard}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    )}
+
+                    {/* ZONE B: REGION 1 (CENTRAL, EAST, SOUTH & WEST — 35 MAC) */}
+                    {showR1 && (
+                      <section
+                        data-psd-layer="Zone B - Region 1"
+                        className="bg-white rounded-3xl p-3.5 border-2 border-indigo-200 shadow-sm flex flex-col"
+                      >
+                        {/* Aligned Zone Header Bar (42px height) */}
+                        <div className="h-[42px] flex items-center justify-between gap-2 pb-2 mb-3 border-b border-slate-100 shrink-0">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="export-pill inline-flex items-center justify-center px-2.5 py-1 rounded bg-[#1b365d] text-white text-[10px] font-extrabold leading-none shrink-0">
+                              ZONE B • REGION 1
+                            </span>
+                            <span className="text-xs font-extrabold text-slate-800 truncate">
+                              Central, East, South &amp; West
+                            </span>
+                            <span className="export-pill inline-flex items-center justify-center px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold leading-none shrink-0">
+                              {stats.r1Mac} MAC
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleAddPosition('region1', 'node-rfm-1')}
+                            className="no-print no-export px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-[11px] font-bold shrink-0 shadow-2xs"
+                          >
+                            + Add Province
+                          </button>
+                        </div>
+
+                        {/* Regional Finance Manager Lead Card (min-h-[245px]) */}
+                        {overviewBuckets.r1Lead && (
+                          <div className="shrink-0">
+                            <CardWithSubs
+                              node={overviewBuckets.r1Lead}
+                              allNodes={nodes}
+                              frameStyle={frameStyle}
+                              cardSize={cardSize}
+                              heightClass="min-h-[245px]"
+                              isSelectedId={selectedNodeId}
+                              onEdit={(n) => setSelectedNodeId(n.id)}
+                              onAddSub={handleAddSubPosition}
+                              onMove={handleMoveNode}
+                              onQuickPhoto={handleSelectPhotoFile}
+                              onCropExisting={handleOpenCropExisting}
+                              draggedNodeId={draggedNodeId}
+                              dragOverNodeId={dragOverNodeId}
+                              onDragStart={setDraggedNodeId}
+                              onDragOver={setDragOverNodeId}
+                              onDrop={handleDropOnCard}
+                            />
+                          </div>
+                        )}
+
+                        {/* Connector Aligned with Zone A & Zone C */}
+                        <div className="flex flex-col items-center my-2 shrink-0">
+                          <div className="w-0.5 h-2.5 bg-slate-300" />
+                          <span className="export-pill inline-flex items-center justify-center px-3 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700 text-[10px] font-bold leading-none">
+                            ↓ Reporting to Regional Finance Manager
+                          </span>
+                          <div className="w-0.5 h-2.5 bg-slate-300" />
+                        </div>
+
+                        {/* 2-Column Provincial Finance Managers Grid (Aligned Rows) */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-grow">
+                          {overviewBuckets.r1Provinces.map((n) => (
+                            <CardWithSubs
+                              key={n.id}
+                              node={n}
+                              allNodes={nodes}
+                              frameStyle={frameStyle}
+                              cardSize={cardSize}
+                              heightClass="min-h-[245px]"
+                              isSelectedId={selectedNodeId}
+                              onEdit={(item) => setSelectedNodeId(item.id)}
+                              onAddSub={handleAddSubPosition}
+                              onMove={handleMoveNode}
+                              onQuickPhoto={handleSelectPhotoFile}
+                              onCropExisting={handleOpenCropExisting}
+                              draggedNodeId={draggedNodeId}
+                              dragOverNodeId={dragOverNodeId}
+                              onDragStart={setDraggedNodeId}
+                              onDragOver={setDragOverNodeId}
+                              onDrop={handleDropOnCard}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    )}
+
+                    {/* ZONE C: REGION 2 (NORTH & NORTHWEST REGIONS — 39 MAC) */}
+                    {showR2 && (
+                      <section
+                        data-psd-layer="Zone C - Region 2"
+                        className="bg-white rounded-3xl p-3.5 border-2 border-purple-200 shadow-sm flex flex-col"
+                      >
+                        {/* Aligned Zone Header Bar (42px height) */}
+                        <div className="h-[42px] flex items-center justify-between gap-2 pb-2 mb-3 border-b border-slate-100 shrink-0">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="export-pill inline-flex items-center justify-center px-2.5 py-1 rounded bg-purple-700 text-white text-[10px] font-extrabold leading-none shrink-0">
+                              ZONE C • REGION 2
+                            </span>
+                            <span className="text-xs font-extrabold text-slate-800 truncate">
+                              North &amp; Northwest Regions
+                            </span>
+                            <span className="export-pill inline-flex items-center justify-center px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold leading-none shrink-0">
+                              {stats.r2Mac} MAC
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleAddPosition('region2', 'node-rfm-2')}
+                            className="no-print no-export px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-[11px] font-bold shrink-0 shadow-2xs"
+                          >
+                            + Add Province
+                          </button>
+                        </div>
+
+                        {/* Regional Finance Manager Lead Card (min-h-[245px]) */}
+                        {overviewBuckets.r2Lead && (
+                          <div className="shrink-0">
+                            <CardWithSubs
+                              node={overviewBuckets.r2Lead}
+                              allNodes={nodes}
+                              frameStyle={frameStyle}
+                              cardSize={cardSize}
+                              heightClass="min-h-[245px]"
+                              isSelectedId={selectedNodeId}
+                              onEdit={(n) => setSelectedNodeId(n.id)}
+                              onAddSub={handleAddSubPosition}
+                              onMove={handleMoveNode}
+                              onQuickPhoto={handleSelectPhotoFile}
+                              onCropExisting={handleOpenCropExisting}
+                              draggedNodeId={draggedNodeId}
+                              dragOverNodeId={dragOverNodeId}
+                              onDragStart={setDraggedNodeId}
+                              onDragOver={setDragOverNodeId}
+                              onDrop={handleDropOnCard}
+                            />
+                          </div>
+                        )}
+
+                        {/* Connector Aligned with Zone A & Zone B */}
+                        <div className="flex flex-col items-center my-2 shrink-0">
+                          <div className="w-0.5 h-2.5 bg-slate-300" />
+                          <span className="export-pill inline-flex items-center justify-center px-3 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700 text-[10px] font-bold leading-none">
+                            ↓ Reporting to Regional Finance Manager
+                          </span>
+                          <div className="w-0.5 h-2.5 bg-slate-300" />
+                        </div>
+
+                        {/* 2-Column Provincial Finance Managers Grid (Aligned Rows) */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-grow">
+                          {overviewBuckets.r2Provinces.map((n) => (
+                            <CardWithSubs
+                              key={n.id}
+                              node={n}
+                              allNodes={nodes}
+                              frameStyle={frameStyle}
+                              cardSize={cardSize}
+                              heightClass="min-h-[245px]"
+                              isSelectedId={selectedNodeId}
+                              onEdit={(item) => setSelectedNodeId(item.id)}
+                              onAddSub={handleAddSubPosition}
+                              onMove={handleMoveNode}
+                              onQuickPhoto={handleSelectPhotoFile}
+                              onCropExisting={handleOpenCropExisting}
+                              draggedNodeId={draggedNodeId}
+                              dragOverNodeId={dragOverNodeId}
+                              onDragStart={setDraggedNodeId}
+                              onDragOver={setDragOverNodeId}
+                              onDrop={handleDropOnCard}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* VIEW 2: HIERARCHICAL ORGANOGRAM TREE */}
+              {viewMode === 'tree' && (
+                <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm overflow-x-auto">
+                  {overviewBuckets.president && (
+                    <TreeNodeItem
+                      node={overviewBuckets.president}
+                      allNodes={nodes}
+                      frameStyle={frameStyle}
+                      onEdit={(n) => setSelectedNodeId(n.id)}
+                      onAddChild={(parentId) => {
+                        const parent = nodes.find((x) => x.id === parentId);
+                        handleAddPosition(parent ? parent.zone || parent.department : 'region1', parentId);
+                      }}
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* VIEW 3: STAFF DIRECTORY ROSTER TABLE */}
+              {viewMode === 'table' && (
+                <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="bg-[#1e4e79] text-white">
+                          <th className="p-3 font-extrabold">Photo</th>
+                          <th className="p-3 font-extrabold">Position Title</th>
+                          <th className="p-3 font-extrabold">Staff Name</th>
+                          <th className="p-3 font-extrabold">Zone / Unit</th>
+                          <th className="p-3 font-extrabold">Description / Coverage</th>
+                          <th className="p-3 font-extrabold text-center">MAC</th>
+                          <th className="p-3 font-extrabold text-right no-print">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {[...nodes]
+                          .sort((a, b) => (a.order || 0) - (b.order || 0))
+                          .map((n) => (
+                            <tr
+                              key={n.id}
+                              onClick={() => setSelectedNodeId(n.id)}
+                              className="hover:bg-blue-50/60 cursor-pointer"
+                            >
+                              <td className="p-2.5">
+                                <PhotoFrame node={n} frameStyle={frameStyle} size="sm" />
+                              </td>
+                              <td className="p-2.5 font-extrabold text-slate-900">{n.title}</td>
+                              <td className={`p-2.5 font-bold ${n.isRecruiting ? 'text-rose-700' : 'text-slate-800'}`}>
+                                {n.name}
+                              </td>
+                              <td className="p-2.5 uppercase font-bold text-[10px] text-slate-600">
+                                {n.zone || n.department}
+                              </td>
+                              <td className="p-2.5 text-slate-600">{n.coverage}</td>
+                              <td className="p-2.5 text-center font-extrabold text-amber-800">
+                                {n.macCount > 0 ? n.macCount : '—'}
+                              </td>
+                              <td className="p-2.5 text-right no-print" onClick={(e) => e.stopPropagation()}>
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedNodeId(n.id)}
+                                  className="px-2.5 py-1 rounded-lg bg-[#1e4e79] text-white font-bold"
+                                >
+                                  Edit
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </main>
+
+            {/* SLIDE-OVER LIVE POSITION DESIGNER SIDEBAR */}
+            {selectedNode && !isMaxOverview && (
+              <aside className="w-full xl:w-[370px] shrink-0 bg-white rounded-3xl border-2 border-[#1e4e79] shadow-xl overflow-hidden sticky top-20 no-print">
+                <div className="bg-[#1e4e79] text-white px-4 py-3 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-extrabold">🎨 Live Position Designer</h3>
+                    <p className="text-[11px] text-blue-200">Edits update immediately on the board</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedNodeId(null)}
+                    className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-bold"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="p-4 space-y-3 text-xs max-h-[calc(100vh-140px)] overflow-y-auto">
+                  {/* Portrait Upload & Crop Controls */}
+                  <div className="bg-slate-50 rounded-2xl p-3 border border-slate-200 flex items-center gap-3">
+                    <PhotoFrame node={selectedNode} frameStyle={frameStyle} size="lg" />
+                    <div className="space-y-1.5 flex-grow">
+                      <label className="block w-full text-center px-3 py-1.5 rounded-xl bg-[#1e4e79] hover:bg-[#153a5b] text-white font-extrabold cursor-pointer">
+                        📷 Upload &amp; Crop Photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            if (e.target.files && e.target.files[0]) {
+                              handleSelectPhotoFile(selectedNode.id, e.target.files[0]);
+                            }
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                      {selectedNode.photo && (
+                        <div className="flex gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenCropExisting(selectedNode.id)}
+                            className="flex-1 px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold"
+                          >
+                            ✂️ Crop
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateNode(selectedNode.id, { photo: null })}
+                            className="flex-1 px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Position Title */}
+                  <div>
+                    <label className="block font-extrabold text-slate-700 mb-1">Position Title</label>
+                    <input
+                      type="text"
+                      value={selectedNode.title}
+                      onChange={(e) => handleUpdateNode(selectedNode.id, { title: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 focus:outline-none focus:border-[#1e4e79]"
+                    />
+                  </div>
+
+                  {/* Reports To (Main Position Parent) */}
+                  <div>
+                    <label className="block font-extrabold text-slate-700 mb-1">Reports To (Main Position)</label>
+                    <select
+                      value={selectedNode.parentId || ''}
+                      onChange={(e) => {
+                        const nextParentId = e.target.value || null;
+                        const parentObj = nodes.find((p) => p.id === nextParentId);
+                        handleUpdateNode(selectedNode.id, {
+                          parentId: nextParentId,
+                          zone: parentObj ? parentObj.zone || parentObj.department : selectedNode.zone,
+                          department: parentObj ? parentObj.department || parentObj.zone : selectedNode.department,
+                          headerColor: parentObj ? parentObj.headerColor : selectedNode.headerColor
+                        });
+                      }}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:outline-none focus:border-[#1e4e79]"
+                    >
+                      <option value="">— Top Level (No Parent) —</option>
+                      {nodes
+                        .filter((p) => p.id !== selectedNode.id)
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.title} — {p.name}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+
+                  {/* Sub-Position Toggle */}
+                  <div className="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 bg-emerald-50/60">
+                    <div>
+                      <p className="font-extrabold text-slate-800">Sub-Position Under Parent</p>
+                      <p className="text-[10px] text-slate-500">Shown nested directly below its parent card</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={!!selectedNode.isSubPosition}
+                      onChange={(e) =>
+                        handleUpdateNode(selectedNode.id, { isSubPosition: e.target.checked })
+                      }
+                      className="w-4 h-4 accent-emerald-700"
+                    />
+                  </div>
+
+                  {/* Staff Full Name */}
+                  <div>
+                    <label className="block font-extrabold text-slate-700 mb-1">Staff Full Name</label>
+                    <input
+                      type="text"
+                      value={selectedNode.name}
+                      onChange={(e) =>
+                        handleUpdateNode(selectedNode.id, {
+                          name: e.target.value,
+                          isRecruiting:
+                            e.target.value.toLowerCase().includes('recruiting') ||
+                            e.target.value.includes('....')
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 focus:outline-none focus:border-[#1e4e79]"
+                    />
+                  </div>
+
+                  {/* Description / Province Coverage (Middle Box) */}
+                  <div>
+                    <label className="block font-extrabold text-slate-700 mb-1">
+                      Description / Province Coverage (Middle Box)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={selectedNode.coverage || ''}
+                      onChange={(e) => handleUpdateNode(selectedNode.id, { coverage: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800 focus:outline-none focus:border-[#1e4e79]"
+                    />
+                  </div>
+
+                  {/* MAC Count & Recruiting Toggle */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block font-extrabold text-slate-700 mb-1">MAC Count</label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={selectedNode.macCount || 0}
+                        onChange={(e) =>
+                          handleUpdateNode(selectedNode.id, { macCount: parseInt(e.target.value, 10) || 0 })
+                        }
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 font-extrabold text-amber-800"
+                      />
+                    </div>
+                    <div className="flex flex-col justify-end">
+                      <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer font-bold text-slate-700">
+                        <input
+                          type="checkbox"
+                          checked={!!selectedNode.isRecruiting}
+                          onChange={(e) =>
+                            handleUpdateNode(selectedNode.id, { isRecruiting: e.target.checked })
+                          }
+                        />
+                        Recruiting / Vacant
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Quick Move to Dashboard Zone */}
+                  <div>
+                    <label className="block font-extrabold text-slate-700 mb-1">Dashboard Zone</label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[
+                        { id: 'hq', label: '🏢 HQ Core', parent: 'node-head-finance', color: '#0f766e' },
+                        { id: 'region1', label: '📍 Region 1', parent: 'node-rfm-1', color: '#1e4e79' },
+                        { id: 'region2', label: '📍 Region 2', parent: 'node-rfm-2', color: '#6d28d9' }
+                      ].map((z) => (
+                        <button
+                          key={z.id}
+                          type="button"
+                          onClick={() =>
+                            handleUpdateNode(selectedNode.id, {
+                              zone: z.id,
+                              department: z.id,
+                              parentId: z.parent,
+                              headerColor: z.color
+                            })
+                          }
+                          className={`py-1.5 px-2 rounded-xl font-bold border text-[11px] ${
+                            (selectedNode.zone || selectedNode.department) === z.id
+                              ? 'bg-[#1e4e79] text-white border-[#1e4e79]'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          }`}
+                        >
+                          {z.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Card Header Color Swatches */}
+                  <div>
+                    <label className="block font-extrabold text-slate-700 mb-1">Card Banner Color</label>
+                    <div className="flex flex-wrap gap-2">
+                      {CARD_COLORS.map((c) => (
+                        <button
+                          key={c.hex}
+                          type="button"
+                          onClick={() => handleUpdateNode(selectedNode.id, { headerColor: c.hex })}
+                          title={c.name}
+                          style={{ backgroundColor: c.hex }}
+                          className={`w-7 h-7 rounded-full border-2 ${
+                            selectedNode.headerColor === c.hex
+                              ? 'border-slate-900 scale-110 ring-2 ring-slate-300'
+                              : 'border-white shadow'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Designer Footer Actions */}
+                  <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleAddSubPosition(selectedNode)}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold"
+                    >
+                      + Sub
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDuplicateNode(selectedNode)}
+                      className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold"
+                    >
+                      ⧉ Duplicate
+                    </button>
+
+                    {selectedNode.id !== 'node-president' && selectedNode.id !== 'node-head-finance' && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteNode(selectedNode)}
+                        className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold"
+                      >
+                        🗑️ Delete
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        persistState(nodes, frameStyle, true);
+                        setSelectedNodeId(null);
+                      }}
+                      className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow ml-auto"
+                    >
+                      💾 Done &amp; Save
+                    </button>
+                  </div>
+                </div>
+              </aside>
+            )}
+          </div>
+
+          {/* MODAL: ALL STAFF PHOTOS & DATA ROSTER */}
+          {isPhotosModalOpen && (
+            <div
+              onClick={() => setIsPhotosModalOpen(false)}
+              className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 no-print"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden"
+              >
+                <div className="bg-[#1e4e79] text-white px-5 py-3.5 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-base font-extrabold">📸 All Staff Portraits &amp; Data Overview</h3>
+                    <p className="text-xs text-blue-200">
+                      {nodes.filter((n) => !!n.photo).length} of {nodes.length} positions have portraits uploaded
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsPhotosModalOpen(false)}
+                    className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-bold"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+                  {[...nodes]
+                    .sort((a, b) => (a.order || 0) - (b.order || 0))
+                    .map((n) => (
+                      <div
+                        key={n.id}
+                        className="rounded-2xl border border-slate-200 p-3 flex items-center gap-3 bg-slate-50/70"
+                      >
+                        <PhotoFrame node={n} frameStyle={frameStyle} size="md" />
+                        <div className="min-w-0 flex-grow">
+                          <p className="font-extrabold text-slate-900 truncate">{n.name}</p>
+                          <p className="text-[11px] font-semibold text-[#1e4e79] truncate">{n.title}</p>
+                          <p className="text-[10px] text-slate-500 truncate">{n.coverage}</p>
+                          <div className="flex items-center gap-1.5 mt-1.5">
+                            <label className="px-2 py-0.5 rounded bg-[#1e4e79] text-white font-bold cursor-pointer">
+                              Upload
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => {
+                                  if (e.target.files && e.target.files[0]) {
+                                    handleSelectPhotoFile(n.id, e.target.files[0]);
+                                  }
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                            {n.photo && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenCropExisting(n.id)}
+                                className="px-2 py-0.5 rounded bg-amber-200 text-amber-950 font-bold"
+                              >
+                                Crop
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsPhotosModalOpen(false);
+                                setSelectedNodeId(n.id);
+                              }}
+                              className="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold"
+                            >
+                              Edit
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+
+                <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setIsPhotosModalOpen(false)}
+                    className="px-4 py-1.5 rounded-xl bg-[#1e4e79] text-white font-extrabold text-xs"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL: SHARE ACCESS & DOWNLOAD STANDALONE LIVE APP */}
+          {isShareModalOpen && (
+            <div
+              onClick={() => setIsShareModalOpen(false)}
+              className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 no-print"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden"
+              >
+                <div className="bg-[#1e4e79] text-white px-5 py-3.5 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-extrabold">🔗 Share UMAC Overview Dashboard &amp; Multi-User Sync</h3>
+                    <p className="text-[11px] text-blue-200">Collaborate live or export standalone system file</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsShareModalOpen(false)}
+                    className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-bold"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="p-5 space-y-3 text-xs">
+                  <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-amber-950 space-y-2">
+                    <p className="font-extrabold">How UMAC Team Members Can View &amp; Update:</p>
+                    <ul className="list-disc pl-4 space-y-1 text-[11px]">
+                      <li>
+                        <strong>Option 1 (Live Shared Link):</strong> Click the <strong>Share</strong> button at the top-right corner of the workspace window to share the live URL connected to the same UMAC database.
+                      </li>
+                      <li>
+                        <strong>Option 2 (Standalone App File):</strong> Download <code>UMAC_Live_System_App.html</code> below with all uploaded staff portraits, Original UMAC Logo, and edits embedded inside.
+                      </li>
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={handleDownloadStandaloneApp}
+                      className="w-full py-2.5 rounded-xl bg-[#1e4e79] hover:bg-[#153a5b] text-white font-extrabold shadow mt-1"
+                    >
+                      📥 Download Live Standalone App (UMAC_Live_System_App.html)
+                    </button>
+                  </div>
+
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-1 text-[11px]">
+                    <div className="flex justify-between">
+                      <span className="text-slate-500 font-bold">Connected User ID:</span>
+                      <span className="font-mono font-bold text-slate-900">{fbStatus.userId || 'Local Session'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500 font-bold">Preserved Roster:</span>
+                      <span className="font-bold text-emerald-700">
+                        ✓ {stats.total} Positions • {stats.totalMac} MAC
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleRefreshData}
+                      className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold"
+                    >
+                      🔄 Sync &amp; Refresh Now
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsShareModalOpen(false)}
+                      className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL: CONFIRM DELETE POSITION */}
+          {confirmDeleteNode && (
+            <div
+              onClick={() => setConfirmDeleteNode(null)}
+              className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4 no-print"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-5 space-y-3 text-xs"
+              >
+                <h3 className="text-sm font-extrabold text-slate-900">Delete Position?</h3>
+                <p className="text-slate-600">
+                  Remove <strong>{confirmDeleteNode.title}</strong> ({confirmDeleteNode.name}) from the UMAC dashboard?
+                </p>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteNode(null)}
+                    className="px-3.5 py-1.5 rounded-xl bg-slate-100 font-bold text-slate-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteNode(confirmDeleteNode.id)}
+                    className="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-extrabold"
+                  >
+                    Yes, Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL: CONFIRM RESET TEMPLATE */}
+          {confirmResetModal && (
+            <div
+              onClick={() => setConfirmResetModal(false)}
+              className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4 no-print"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-5 space-y-3 text-xs"
+              >
+                <h3 className="text-sm font-extrabold text-slate-900">Reset to Official Default UMAC Roster?</h3>
+                <p className="text-slate-600">
+                  This will restore the default 20 UMAC positions and Original UMAC Logo.
+                </p>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmResetModal(false)}
+                    className="px-3.5 py-1.5 rounded-xl bg-slate-100 font-bold text-slate-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetTemplate}
+                    className="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-extrabold"
+                  >
+                    Yes, Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* INTERACTIVE PHOTO CROP & EDIT STUDIO */}
+          <PhotoCropModal
+            isOpen={cropModalState.isOpen}
+            imageSrc={cropModalState.imageSrc}
+            staffName={nodes.find((n) => n.id === cropModalState.nodeId)?.name}
+            onClose={() => setCropModalState({ isOpen: false, nodeId: null, imageSrc: null })}
+            onSaveCropped={(croppedDataUrl) => {
+              if (cropModalState.nodeId) {
+                handleUpdateNode(cropModalState.nodeId, { photo: croppedDataUrl });
+                showToast('✓ Portrait cropped & saved (600×600 HD)!');
+              }
+              setCropModalState({ isOpen: false, nodeId: null, imageSrc: null });
+            }}
+          />
+
+          {/* TOAST NOTIFICATION */}
+          {toastMsg && (
+            <div className="fixed bottom-4 right-4 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold border border-slate-700 no-print">
+              {toastMsg}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Check for preloaded standalone HTML state before mounting
+    try {
+      if (window.__UMAC_PRELOADED_STATE__ && Array.isArray(window.__UMAC_PRELOADED_STATE__.nodes)) {
+        const existing = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!existing) {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(window.__UMAC_PRELOADED_STATE__));
+        }
+      }
+    } catch (e) {}
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
